@@ -1,0 +1,3472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Desk — Church AV map</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#0b111c; --panel:#111a29; --panel-2:#162235; --card:#141f31; --card-2:#19273e;
+    --line:#25344c; --line-soft:#1b2940;
+    --ink:#edf2f7; --soft:#c5d0dd; --muted:#8596ac; --faint:#5f7088;
+    --audio:#f5b544; --amber:#f5b544; --video:#6fb8ff; --net:#4fd6b8; --light:#c39bff; --coral:#ff8c78;
+    --sans:"Adwaita Sans","Aptos","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Hack","JetBrains Mono","Cascadia Mono","SFMono-Regular",Menlo,Consolas,monospace;
+    --display:"Fantasque Sans Mono","JetBrains Mono","Cascadia Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box; scrollbar-width:thin; scrollbar-color:#31435f transparent}
+  [hidden]{display:none !important}
+  html,body{height:100%}
+  body{margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 var(--sans); -webkit-font-smoothing:antialiased; overflow:hidden}
+  button{font-family:inherit; color:inherit}
+  h1,h2,h3,p,dl,dd{margin:0}
+  .k-audio{--c:var(--audio)} .k-video{--c:var(--video)} .k-net{--c:var(--net)} .k-light{--c:var(--light)}
+
+  .app{height:100dvh; display:flex; flex-direction:column}
+
+  /* ---------- Top bar ---------- */
+  .topbar{flex:none; height:54px; display:flex; align-items:center; gap:14px; padding:0 16px;
+          background:rgba(11,17,28,.94); border-bottom:1px solid var(--line); z-index:40}
+  .brand{display:flex; align-items:center; gap:10px; min-width:0}
+  .brand-mark{width:22px; height:22px; border-radius:50%; border:2px solid var(--amber); display:inline-flex; align-items:center; justify-content:center; flex:none}
+  .brand-mark::after{content:""; width:6px; height:6px; border-radius:50%; background:var(--amber)}
+  .brand-name{font:700 14px/1 var(--display); letter-spacing:.16em; text-transform:uppercase; white-space:nowrap}
+  .brand-sub{font:500 11px/1 var(--mono); color:var(--muted); white-space:nowrap; padding-left:10px; border-left:1px solid var(--line)}
+  .top-actions{margin-left:auto; display:flex; align-items:center; gap:8px}
+  .zoom-cluster{display:flex; align-items:stretch; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:var(--panel)}
+  .zoom-cluster button{background:none; border:none; border-right:1px solid var(--line); padding:0 11px; height:32px; cursor:pointer;
+                       font:600 12px/1 var(--mono); color:var(--soft)}
+  .zoom-cluster button:last-child{border-right:none}
+  .zoom-cluster button:hover{background:var(--panel-2); color:var(--ink)}
+  #zoomLabel{min-width:52px; color:var(--muted)}
+  .side-toggle{display:none; align-items:center; gap:6px; height:32px; padding:0 11px; background:var(--panel); border:1px solid var(--line);
+               border-radius:9px; font:600 12px/1 var(--mono); cursor:pointer}
+
+  /* ---------- Workspace ---------- */
+  .workspace{flex:1; min-height:0; display:flex; position:relative}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{flex:none; width:276px; display:flex; flex-direction:column; background:var(--panel); border-right:1px solid var(--line); z-index:30}
+  .side-scroll{flex:1; overflow-y:auto; padding:16px 12px 10px}
+  .side-sec + .side-sec{margin-top:22px; padding-top:18px; border-top:1px solid var(--line-soft)}
+  .sec-head{display:flex; align-items:center; justify-content:space-between; padding:0 6px; margin-bottom:8px}
+  .sec-head h2{font:600 10.5px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+  .sec-actions{display:flex; gap:2px}
+  .sec-actions button{background:none; border:none; cursor:pointer; padding:2px 5px; font:600 10.5px/1 var(--mono); color:var(--amber); border-radius:4px}
+  .sec-actions button:hover{background:var(--panel-2)}
+  .sec-note{font:500 10.5px/1.5 var(--mono); color:var(--faint); padding:0 6px; margin:0 0 8px}
+  .group-list{display:flex; flex-direction:column; gap:1px}
+  .group-row{position:relative; display:flex; align-items:center; gap:9px; padding:8px 7px; border-radius:8px; cursor:pointer; user-select:none}
+  .group-row:hover{background:var(--panel-2)}
+  .group-row input[type="checkbox"]{position:absolute; opacity:0; width:1px; height:1px; pointer-events:none}
+  .grp-dot{width:8px; height:8px; border-radius:50%; background:var(--g); flex:none; opacity:.9}
+  .grp-name{flex:1; font-size:13.5px; font-weight:550; color:var(--soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .group-row input[type="checkbox"]:not(:checked) ~ .grp-name{color:var(--faint)}
+  .group-row input[type="checkbox"]:not(:checked) ~ .grp-dot{opacity:.3}
+  .grp-count{font:600 10.5px/1 var(--mono); color:var(--faint)}
+  .grp-sw{width:26px; height:15px; border-radius:99px; background:#24344d; position:relative; flex:none; transition:background .15s}
+  .grp-sw::after{content:""; position:absolute; top:2px; left:2px; width:11px; height:11px; border-radius:50%; background:#8fa2b8; transition:left .15s, background .15s}
+  .group-row input[type="checkbox"]:checked ~ .grp-sw{background:var(--g)}
+  .group-row input[type="checkbox"]:checked ~ .grp-sw::after{left:13px; background:#0d1522}
+  .group-row input[type="checkbox"]:focus-visible ~ .grp-sw{outline:2px solid var(--amber); outline-offset:2px}
+  .problem-list{display:flex; flex-direction:column; gap:1px}
+  .problem-row{display:flex; align-items:center; gap:8px; width:100%; text-align:left; background:none; border:none; padding:8px 7px;
+               border-radius:8px; cursor:pointer; font-size:13.5px; color:var(--soft); line-height:1.3}
+  .problem-row::before{content:""; width:6px; height:6px; border-radius:2px; background:var(--coral); flex:none; opacity:.85}
+  .problem-row span{flex:1; min-width:0}
+  .problem-row .chev{color:var(--faint); font:600 14px/1 var(--mono); flex:none}
+  .problem-row:hover{background:var(--panel-2); color:var(--ink)}
+  .problem-row:hover .chev{color:var(--amber)}
+  .side-foot{flex:none; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px; padding:10px 12px;
+             border-top:1px solid var(--line-soft); font:500 10px/1.4 var(--mono); color:var(--faint)}
+  .foot-actions{display:inline-flex; align-items:center; gap:8px}
+  .linkbtn{background:none; border:none; padding:0; cursor:pointer; font:600 10.5px/1.3 var(--mono); color:var(--amber)}
+  .linkbtn:hover{text-decoration:underline; text-underline-offset:3px}
+
+  /* ---------- Canvas ---------- */
+  .canvas{position:relative; flex:1; min-width:0; overflow:hidden; background:var(--bg); cursor:grab; touch-action:none;
+          background-image:radial-gradient(1200px 700px at 55% 35%, rgba(52,86,130,.22), transparent 70%)}
+  .canvas.panning{cursor:grabbing}
+  .world{position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0; will-change:transform}
+  .grid{position:absolute; left:-4000px; top:-4000px; width:14000px; height:12000px; pointer-events:none;
+        background-image:radial-gradient(circle, rgba(128,154,192,.22) 1.2px, transparent 1.6px); background-size:28px 28px}
+  .zone{position:absolute; border-radius:22px; border:1px dashed rgba(110,140,180,.30); pointer-events:none; --zc:var(--soft)}
+  .zone[data-tone="amber"]{--zc:var(--audio); background:linear-gradient(180deg, rgba(245,181,68,.05), rgba(245,181,68,.012)); border-color:rgba(245,181,68,.30)}
+  .zone[data-tone="blue"]{--zc:var(--video); background:rgba(111,184,255,.025); border-color:rgba(111,184,255,.26)}
+  .zone[data-tone="teal"]{--zc:var(--net); background:linear-gradient(180deg, rgba(79,214,184,.04), rgba(79,214,184,.01)); border-color:rgba(79,214,184,.24)}
+  .zone[data-tone="violet"]{--zc:var(--light); background:rgba(195,155,255,.035); border-color:rgba(195,155,255,.26)}
+  .zone[data-tone="coral"]{--zc:var(--coral); background:rgba(255,140,120,.03); border-color:rgba(255,140,120,.26)}
+  .zone[data-tone="slate"]{--zc:var(--soft); background:rgba(197,208,221,.025); border-color:rgba(197,208,221,.22)}
+  body.editing .zone{pointer-events:auto; cursor:grab; touch-action:none; user-select:none}
+  body.editing .zone:hover{border-color:var(--zc)}
+  body.editing .zone.locked{cursor:default}
+  .zone.dragging{cursor:grabbing}
+  .zone.selected{border-style:solid; border-color:var(--zc); outline:2px solid var(--zc); outline-offset:3px}
+  .zone.drop-target{border-style:solid; border-color:var(--zc); box-shadow:0 0 0 2px var(--zc)}
+  .zone.drop-target .zone-name{color:rgba(214,226,240,.62)}
+  body.editing.tool-select .zone{cursor:default}
+  body.editing.tool-select .zone:not(.locked) .zone-handle{display:none}
+  body.tool-select .node{cursor:default}
+  body.tool-select .canvas{cursor:crosshair}
+  body.tool-select .canvas.panning{cursor:grabbing}
+  .zone-handle{display:none; position:absolute; right:-8px; bottom:-8px; width:18px; height:18px; border-radius:6px; background:#16243a;
+               border:1.5px solid var(--zc); cursor:nwse-resize; touch-action:none; box-shadow:0 3px 8px rgba(0,0,0,.5)}
+  .zone-handle::after{content:""; position:absolute; right:3px; bottom:3px; width:5px; height:5px; border-right:1.5px solid var(--zc); border-bottom:1.5px solid var(--zc)}
+  body.editing .zone:not(.locked) .zone-handle{display:block}
+  .zone-lock{position:absolute; right:14px; top:14px; width:16px; height:16px; color:var(--zc); opacity:.75}
+  .zone-lock svg{width:100%; height:100%; display:block}
+  .zone-head{position:absolute; top:15px; left:20px; display:flex; align-items:baseline; gap:14px; white-space:nowrap; max-width:calc(100% - 44px); overflow:hidden}
+  .zone-name{font:700 21px/1 var(--display); letter-spacing:.22em; text-transform:uppercase; color:rgba(214,226,240,.34); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+  .zone-note{font:500 10.5px/1 var(--mono); color:rgba(150,170,196,.62); letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .zone-mark{position:absolute; right:22px; top:18px; font:600 9.5px/1 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:rgba(150,170,196,.38); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:42%}
+
+  .wires{position:absolute; left:-4000px; top:-4000px; width:12000px; height:10000px; overflow:visible; pointer-events:none}
+  .edge{opacity:.5; transition:opacity .15s}
+  .edge path{fill:none; stroke:var(--c); stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .edge.dashed path{stroke-dasharray:2 7}
+  .edge .wlabel{font:600 11px var(--mono); fill:var(--c); opacity:0; paint-order:stroke; stroke:#0c1421; stroke-width:4.5px;
+                stroke-linejoin:round; text-anchor:middle; dominant-baseline:central; letter-spacing:.01em}
+  .canvas.zoom-close .edge .wlabel{opacity:.92}
+  .canvas.has-sel .edge{opacity:.12}
+  .canvas.has-sel .edge.on{opacity:1}
+  .canvas.has-sel .edge.on path{stroke-width:2.8}
+  .canvas.has-sel .edge.on .wlabel{opacity:1}
+  .canvas.has-sel .edge:not(.on) .wlabel{opacity:0}
+
+  .node{position:absolute; display:flex; flex-direction:column; justify-content:center; gap:1px; padding:6px 10px 6px 14px;
+        text-align:left; background:var(--card); border:1px solid var(--line); border-radius:10px; color:var(--ink);
+        cursor:grab; user-select:none; touch-action:none;
+        box-shadow:0 8px 18px -12px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.035);
+        transition:border-color .12s, background .12s, box-shadow .12s}
+  .node::before{content:""; position:absolute; left:0; top:9px; bottom:9px; width:3px; border-radius:0 2px 2px 0; background:var(--c); opacity:.9}
+  .node:hover{border-color:#3a4f70; background:var(--card-2)}
+  .node.selected{border-color:var(--c); background:var(--card-2); box-shadow:0 0 0 1.5px var(--c), 0 12px 26px -12px rgba(0,0,0,.9); z-index:3}
+  .node.dragging{cursor:grabbing; z-index:6; box-shadow:0 0 0 1.5px var(--c), 0 20px 36px -12px rgba(0,0,0,.95)}
+  .node.locked{cursor:default}
+  .node:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+  .node-role{font:600 9.5px/1.25 var(--mono); letter-spacing:.11em; text-transform:uppercase; color:var(--muted);
+             white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:10px}
+  .node-name{font:650 15px/1.22 var(--sans); letter-spacing:-.01em; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .node-sub{font:500 10.5px/1.25 var(--mono); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .node.hub{padding:8px 14px 8px 18px; gap:2px}
+  .node.hub::before{top:12px; bottom:12px; width:4px}
+  .node.hub .node-name{font-size:18px; letter-spacing:-.015em}
+  .node.hub .node-sub{font-size:11px}
+  .lock-badge{position:absolute; top:7px; right:7px; width:13px; height:13px; display:none; color:var(--muted)}
+  .node.locked .lock-badge{display:block}
+  .node.locked .node-role{padding-right:18px}
+  .node-resize{display:none; position:absolute; right:-7px; bottom:-7px; width:16px; height:16px; border-radius:5px; background:#16243a;
+               border:1.5px solid var(--c); cursor:nwse-resize; touch-action:none; box-shadow:0 3px 8px rgba(0,0,0,.5)}
+  .node-resize::after{content:""; position:absolute; right:2px; bottom:2px; width:4px; height:4px; border-right:1.5px solid var(--c); border-bottom:1.5px solid var(--c)}
+  body.editing .node.selected:not(.locked) .node-resize{display:block}
+
+  /* ---------- Edit chrome ---------- */
+  .edit-toggle{display:inline-flex; align-items:center; height:32px; padding:0 13px; background:rgba(245,181,68,.1); border:1px solid rgba(245,181,68,.45);
+               border-radius:9px; color:var(--amber); font:600 12px/1 var(--mono); cursor:pointer}
+  .edit-toggle:hover{background:rgba(245,181,68,.18)}
+  .edit-toggle.on{background:var(--amber); border-color:var(--amber); color:#10151a}
+  .view-toggle{display:inline-flex; align-items:center; height:32px; padding:0 12px; background:var(--panel); border:1px solid var(--line);
+               border-radius:9px; color:var(--soft); font:600 12px/1 var(--mono); cursor:pointer}
+  .view-toggle:hover{background:var(--panel-2); color:var(--ink)}
+  .view-toggle.on{background:var(--net); border-color:var(--net); color:#0c1a17}
+  .view-toggle .vo-s{display:none}
+  .shared-badge{display:inline-flex; align-items:center; height:32px; padding:0 11px; border-radius:9px; border:1px solid rgba(79,214,184,.4);
+                background:rgba(79,214,184,.08); color:var(--net); font:600 11px/1 var(--mono); white-space:nowrap}
+  .editbar{flex:none; display:flex; align-items:center; gap:6px; padding:7px 14px; background:#0f1828; border-bottom:1px solid var(--line);
+           overflow-x:auto; white-space:nowrap; z-index:39}
+  .ebtn{display:inline-flex; align-items:center; height:30px; padding:0 10px; background:var(--panel-2); border:1px solid var(--line); border-radius:7px;
+        color:var(--soft); font:600 11px/1 var(--mono); cursor:pointer; flex:none}
+  .ebtn:hover{border-color:#3f5578; color:var(--ink)}
+  .ebtn:disabled{opacity:.35; cursor:default}
+  .ebtn:disabled:hover{border-color:var(--line); color:var(--soft)}
+  .ebtn.accent{color:var(--amber); border-color:rgba(245,181,68,.4); background:rgba(245,181,68,.08)}
+  .ebtn.on{color:var(--amber); border-color:rgba(245,181,68,.55); background:rgba(245,181,68,.14)}
+  .ebar-label{font:600 10px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); flex:none; margin:0 2px}
+  .ebar-sel{height:30px; background:var(--panel-2); border:1px solid var(--line); border-radius:7px; color:var(--ink); font:600 11px/1 var(--mono);
+            padding:0 6px; flex:none; max-width:150px}
+  .ebar-sel:focus{outline:none; border-color:var(--amber)}
+  .ebar-sep{width:1px; height:20px; background:var(--line); margin:0 4px; flex:none}
+  .ebar-spacer{flex:1; min-width:8px}
+
+  /* ---------- Sidebar edit controls ---------- */
+  .group-row.edit{display:grid; grid-template-columns:auto 1fr; grid-template-areas:"name name" "color btns"; gap:4px 6px; padding:5px 2px 6px; cursor:default; border-bottom:1px solid var(--line-soft)}
+  .group-row.edit:hover{background:transparent}
+  .grp-color{grid-area:color; width:100%; min-width:74px; background:#0d1626; border:1px solid var(--line); border-radius:6px; color:var(--soft); font:600 10px/1.2 var(--mono); padding:5px 4px}
+  .grp-name-input{grid-area:name; width:100%; min-width:0; background:#0d1626; border:1px solid var(--line); border-radius:6px; color:var(--ink); font:600 12px/1.2 var(--sans); padding:6px 7px}
+  .grp-btns{grid-area:btns; display:flex; justify-content:flex-end; align-items:center; gap:2px}
+  .grp-name-input:focus,.grp-color:focus{outline:none; border-color:var(--amber)}
+  .iconbtn{width:22px; height:26px; flex:none; display:inline-flex; align-items:center; justify-content:center; background:transparent; border:1px solid transparent;
+           border-radius:5px; color:var(--muted); cursor:pointer; font:600 12px/1 var(--mono); padding:0}
+  .iconbtn:hover{color:var(--ink); background:var(--panel-2); border-color:var(--line)}
+  .iconbtn:disabled{opacity:.28; cursor:default}
+  .iconbtn:disabled:hover{background:transparent; border-color:transparent; color:var(--muted)}
+  .add-group-btn{margin-top:8px; width:100%; background:transparent; border:1px dashed var(--line); border-radius:8px; color:var(--muted); font:600 11px/1 var(--mono); padding:9px; cursor:pointer}
+  .add-group-btn:hover{color:var(--amber); border-color:var(--amber)}
+  .group-row.drop-target{background:rgba(245,181,68,.16); outline:1px dashed var(--amber); color:var(--ink)}
+
+  /* ---------- Edit forms ---------- */
+  .field{display:flex; flex-direction:column; gap:4px; margin-bottom:10px; min-width:0}
+  .field > span{font:600 9.5px/1.2 var(--mono); text-transform:uppercase; letter-spacing:.09em; color:var(--muted)}
+  .field input,.field select,.field textarea,.fact-edit input,.io-edit-row input,.wire-grid input,.wire-grid select,.diag-edit input,.diag-step-edit textarea,.wire-add input,.wire-add select{
+    background:#0d1626; border:1px solid var(--line); border-radius:7px; color:var(--ink); font:500 12.5px/1.35 var(--sans); padding:7px 8px; width:100%; min-width:0}
+  .field textarea,.diag-step-edit textarea{resize:vertical}
+  .field input:focus,.field select:focus,.field textarea:focus,.fact-edit input:focus,.io-edit-row input:focus,.wire-grid input:focus,.wire-grid select:focus,.diag-edit input:focus,.diag-step-edit textarea:focus,.wire-add input:focus,.wire-add select:focus{outline:none; border-color:var(--amber)}
+  .field-2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .edit-sec{border-bottom:1px solid var(--line-soft); padding-bottom:4px; margin-bottom:14px}
+  .edit-h{display:flex; align-items:center; justify-content:space-between; gap:8px; font:600 10px/1 var(--mono); text-transform:uppercase; letter-spacing:.11em; color:var(--muted); margin:14px 0 8px}
+  .edit-sec .edit-h:first-child{margin-top:0}
+  .edit-hint{font:500 10.5px/1.55 var(--mono); color:var(--faint); margin:0 0 12px}
+  .mini-btn{background:var(--panel-2); border:1px solid var(--line); color:var(--soft); font:600 10.5px/1 var(--mono); padding:6px 8px; border-radius:6px; cursor:pointer; white-space:nowrap}
+  .mini-btn:hover{border-color:var(--amber); color:var(--ink)}
+  .mini-btn.danger{color:var(--coral); border-color:rgba(255,140,120,.3); background:rgba(255,140,120,.07)}
+  .xbtn{flex:none; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; background:transparent; border:1px solid transparent; border-radius:6px; color:var(--faint); cursor:pointer; font:600 14px/1 var(--mono); padding:0}
+  .xbtn:hover{color:var(--coral); border-color:rgba(255,140,120,.35); background:rgba(255,140,120,.08)}
+  .fact-edit{display:grid; grid-template-columns:94px 1fr 24px; gap:4px; margin-bottom:5px; align-items:center}
+  .io-edit-row{display:grid; grid-template-columns:1.15fr 1.15fr 50px 24px; gap:4px; margin-bottom:6px; align-items:center}
+  .io-edit-row .io-note-in{grid-column:1 / 4}
+  .io-edit-list{max-height:236px; overflow-y:auto; padding-right:2px; margin-bottom:6px}
+  .wire-edit{border:1px solid var(--line-soft); background:var(--panel); border-radius:8px; padding:7px 8px; margin-bottom:6px}
+  .wire-path{display:flex; align-items:center; justify-content:space-between; gap:6px; font:600 10px/1.3 var(--mono); color:var(--muted); margin-bottom:5px}
+  .wire-path span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .wire-grid{display:grid; grid-template-columns:1fr 1fr; gap:4px}
+  .wire-grid input,.wire-grid select{padding:6px 5px; font-size:11px}
+  .wire-add{display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:6px}
+  .wire-add input,.wire-add select{padding:6px 7px; font-size:12px}
+  .diag-edit{border:1px solid var(--line-soft); background:var(--panel); border-radius:8px; padding:7px 8px; margin-bottom:7px}
+  .diag-edit-head{display:flex; gap:5px; align-items:center; margin-bottom:5px}
+  .diag-edit-head input{font-weight:600}
+  .diag-step-edit{display:grid; grid-template-columns:1fr 24px; gap:4px; margin-bottom:4px; align-items:start}
+  .diag-step-edit textarea{font-size:12px; line-height:1.4; min-height:44px}
+  .actions-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:16px}
+  .actions-note{font:500 10.5px/1.5 var(--mono); color:var(--faint); margin-top:10px}
+  .edit-h span{color:var(--faint)}
+  .zone-dev-list{display:flex; flex-direction:column; gap:4px; margin-bottom:12px}
+  .zone-dev-row{display:flex; align-items:center; gap:4px}
+  .zone-dev{flex:1; min-width:0; text-align:left; background:var(--panel); border:1px solid var(--line-soft); border-radius:7px; padding:6px 8px;
+            font:500 12.5px/1.3 var(--sans); color:var(--soft); cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .zone-dev:hover{border-color:var(--amber); color:var(--ink)}
+  .multi-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px}
+  .multi-list li{display:flex}
+  select option{background:#0d1626; color:var(--ink)}
+  @media (pointer:coarse){
+    .node-resize{width:24px; height:24px; right:-11px; bottom:-11px}
+    .zone-handle{width:26px; height:26px; right:-12px; bottom:-12px}
+    .iconbtn{width:32px; height:32px}
+    .xbtn{width:32px; height:30px}
+    .mini-btn{padding:9px 10px}
+    .ebtn{height:36px}
+    .insp-tab{padding:9px 10px}
+    .zoom-cluster button{min-width:34px; height:34px}
+    .ebar-sel{height:36px}
+  }
+
+  .canvas-foot{position:absolute; left:14px; right:14px; bottom:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; pointer-events:none; z-index:6}
+  .legend{display:flex; gap:12px; align-items:center; background:rgba(13,20,33,.84); border:1px solid var(--line-soft); border-radius:99px;
+          padding:6px 12px; font:600 9.5px/1 var(--mono); text-transform:uppercase; letter-spacing:.1em; color:var(--muted); backdrop-filter:blur(6px)}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .legend i{width:14px; height:2px; border-radius:2px; background:var(--c); display:inline-block}
+  .hint{font:500 10.5px/1.4 var(--mono); color:var(--faint); background:rgba(13,20,33,.78); padding:6px 11px; border-radius:99px}
+  .marquee{position:absolute; pointer-events:none; border:1px solid var(--amber); background:rgba(245,181,68,.1); border-radius:4px; z-index:8;
+           box-shadow:0 0 0 1px rgba(245,181,68,.18)}
+  .empty-note{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px;
+              color:var(--muted); font-size:15px; pointer-events:none; z-index:4}
+  .toast{position:absolute; left:50%; bottom:58px; transform:translate(-50%, 8px); background:#1b2940; border:1px solid #33496b; color:var(--ink);
+         font:600 12px/1.3 var(--mono); padding:9px 14px; border-radius:99px; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:40; white-space:nowrap}
+  .toast.show{opacity:1; transform:translate(-50%, 0)}
+
+  /* ---------- Inspector ---------- */
+  .inspector{position:absolute; top:14px; right:14px; bottom:14px; width:392px; max-width:calc(100% - 28px); display:flex; flex-direction:column;
+             background:rgba(15,23,37,.97); backdrop-filter:blur(12px); border:1px solid var(--line); border-radius:16px;
+             box-shadow:0 28px 70px -24px rgba(0,0,0,.85); z-index:20; overflow:hidden}
+  .insp-head{flex:none; padding:14px 16px 12px; border-bottom:1px solid var(--line-soft)}
+  .insp-top{display:flex; align-items:center; gap:8px; margin-bottom:9px}
+  .insp-kicker{display:flex; align-items:center; gap:7px; min-width:0; font:600 10px/1.3 var(--mono); letter-spacing:.11em; text-transform:uppercase; color:var(--muted);
+               white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .insp-kicker i{width:8px; height:8px; border-radius:50%; background:var(--c); flex:none}
+  .insp-tools{margin-left:auto; display:flex; gap:6px; flex:none}
+  .tool-btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; height:28px; padding:0 9px; background:var(--panel-2);
+            border:1px solid var(--line); border-radius:7px; color:var(--soft); font:600 10.5px/1 var(--mono); cursor:pointer}
+  .tool-btn:hover{border-color:#3f5578; color:var(--ink)}
+  .tool-btn.on{color:var(--amber); border-color:rgba(245,181,68,.5); background:rgba(245,181,68,.1)}
+  .tool-btn svg{width:12px; height:12px; flex:none}
+  #inspClose{padding:0; width:28px}
+  .insp-head h2{font:700 21px/1.15 var(--sans); letter-spacing:-.02em; margin-bottom:4px}
+  .insp-sub{font:500 11.5px/1.4 var(--mono); color:var(--muted)}
+  .insp-tabs{flex:none; display:flex; gap:2px; padding:7px 10px 0; border-bottom:1px solid var(--line-soft); overflow-x:auto}
+  .insp-tab{background:none; border:none; border-bottom:2px solid transparent; margin-bottom:-1px; padding:8px 9px 9px; cursor:pointer;
+            font:600 12.5px/1 var(--sans); color:var(--muted); display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+  .insp-tab:hover{color:var(--ink)}
+  .insp-tab[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--amber)}
+  .tab-count{font:700 9px/1 var(--mono); color:var(--coral); background:rgba(255,140,120,.15); padding:2px 5px; border-radius:99px}
+  .insp-body{flex:1; overflow-y:auto; padding:16px 16px 22px; position:relative}
+  .what{color:var(--soft); font-size:14.5px; line-height:1.5; margin-bottom:14px}
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px}
+  .stat{background:var(--panel-2); border:1px solid var(--line-soft); border-radius:9px; padding:9px 10px; min-width:0}
+  .stat b{display:block; font:700 18px/1.1 var(--display); color:var(--ink); margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .stat b.text{font:650 13.5px/1.35 var(--sans); margin-top:2px; margin-bottom:2px}
+  .stat span{font:600 9px/1.2 var(--mono); text-transform:uppercase; letter-spacing:.1em; color:var(--muted)}
+  .facts{border-top:1px solid var(--line-soft)}
+  .fact{display:grid; grid-template-columns:104px 1fr; gap:10px; padding:8px 0; border-bottom:1px solid var(--line-soft)}
+  .fact dt{font:600 9.5px/1.6 var(--mono); text-transform:uppercase; letter-spacing:.08em; color:var(--muted); padding-top:1px}
+  .fact dd{font-size:13.5px; line-height:1.45; color:var(--soft)}
+  .linkrow{margin-top:14px; display:flex; align-items:center; justify-content:space-between; width:100%; background:rgba(255,140,120,.06);
+           border:1px solid rgba(255,140,120,.22); border-radius:9px; padding:9px 11px; cursor:pointer; font:600 12px/1.3 var(--mono); color:var(--coral)}
+  .linkrow:hover{background:rgba(255,140,120,.12)}
+  .io-h{display:flex; align-items:center; gap:8px; font:600 10px/1 var(--mono); text-transform:uppercase; letter-spacing:.13em; color:var(--muted); margin-bottom:8px}
+  .io-h span{color:var(--faint)}
+  .io-list{list-style:none; margin:0 0 18px; padding:0; border:1px solid var(--line-soft); border-radius:10px; overflow:hidden; background:var(--panel)}
+  .io-row{display:grid; grid-template-columns:112px 1fr; gap:10px; padding:8px 10px; border-bottom:1px solid var(--line-soft); align-items:start}
+  .io-row:last-child{border-bottom:none}
+  .io-port{font:600 9.5px/1.55 var(--mono); color:var(--muted); letter-spacing:.01em; overflow-wrap:anywhere}
+  .io-title{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+  .io-title strong{font:600 13.5px/1.3 var(--sans); color:var(--ink)}
+  .io-note{display:block; font-size:12px; line-height:1.4; color:var(--muted); margin-top:2px}
+  .tag{font:700 8.5px/1 var(--mono); letter-spacing:.09em; text-transform:uppercase; padding:3px 6px; border-radius:99px; border:1px solid transparent; white-space:nowrap}
+  .tag.house{color:var(--audio); background:rgba(245,181,68,.12); border-color:rgba(245,181,68,.35)}
+  .tag.stream{color:var(--coral); background:rgba(255,140,120,.12); border-color:rgba(255,140,120,.35)}
+  .tag.stage{color:var(--soft); background:rgba(197,208,221,.08); border-color:rgba(197,208,221,.22)}
+  .tag.booth,.tag.control{color:var(--net); background:rgba(79,214,184,.1); border-color:rgba(79,214,184,.3)}
+  .tag.lighting{color:var(--light); background:rgba(195,155,255,.1); border-color:rgba(195,155,255,.3)}
+  .diag-sec{border:1px solid var(--line-soft); border-radius:11px; background:var(--panel); margin-bottom:12px; overflow:hidden}
+  .diag-sec h3{display:flex; align-items:center; gap:8px; font:650 13.5px/1.35 var(--sans); padding:10px 12px; border-bottom:1px solid var(--line-soft);
+               background:rgba(255,140,120,.055); color:var(--ink)}
+  .diag-sec h3::before{content:""; width:6px; height:6px; border-radius:2px; background:var(--coral); flex:none}
+  .step{display:flex; gap:10px; align-items:flex-start; padding:9px 12px; border-bottom:1px dashed var(--line-soft); cursor:pointer; font-size:13.5px; line-height:1.45; color:var(--soft)}
+  .step:last-child{border-bottom:none}
+  .step input{appearance:none; -webkit-appearance:none; width:16px; height:16px; border:1.5px solid #40536f; border-radius:4px; margin:2px 0 0; flex:none;
+              cursor:pointer; position:relative; background:transparent}
+  .step input:checked{background:rgba(79,214,184,.16); border-color:var(--net)}
+  .step input:checked::after{content:""; position:absolute; left:4px; top:1px; width:5px; height:9px; border:solid var(--net); border-width:0 2px 2px 0; transform:rotate(42deg)}
+  .step input:checked + span{color:var(--faint); text-decoration:line-through; text-decoration-color:rgba(133,150,172,.5)}
+  .step input:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+  .diag-sec.flash{animation:flash 1.5s ease-out}
+  @keyframes flash{0%{box-shadow:0 0 0 2px var(--coral); border-color:var(--coral)} 100%{box-shadow:0 0 0 2px transparent}}
+  .diag-foot{font:500 10.5px/1.5 var(--mono); color:var(--faint); margin:2px 2px 0}
+  .diag-empty{color:var(--muted); font-size:13.5px}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:900px){
+    .side-toggle{display:inline-flex}
+    .sidebar{position:absolute; top:0; left:0; bottom:0; transform:translateX(-102%); transition:transform .2s ease; box-shadow:26px 0 60px -24px rgba(0,0,0,.8)}
+    .sidebar.open{transform:none}
+    .inspector{position:fixed; top:auto; left:8px; right:8px; bottom:8px; width:auto; max-width:none; max-height:70dvh; border-radius:16px}
+  }
+  @media (max-width:620px){
+    .brand-sub{display:none}
+    .hint{display:none}
+    .fact{grid-template-columns:86px 1fr}
+    .io-row{grid-template-columns:92px 1fr}
+    .zone-name{font-size:18px}
+  }
+  @media (max-width:460px){
+    .brand-name{display:none}
+    .edit-toggle{padding:0 9px}
+    .view-toggle .vo-l{display:none}
+    .view-toggle .vo-s{display:inline}
+    #zoomLabel{min-width:44px}
+    .zoom-cluster button{padding:0 8px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important; animation:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Tech Desk</span>
+      <span class="brand-sub">Church AV map</span>
+    </div>
+    <div class="top-actions">
+      <button class="side-toggle" id="sideToggle" type="button" aria-controls="sidebar" aria-expanded="false">Groups</button>
+      <span class="shared-badge" id="sharedBadge" hidden>Shared map · view only</span>
+      <button class="ebtn accent" id="saveCopy" type="button" hidden title="Save this shared map to this browser so you can edit it">Save a copy</button>
+      <button class="view-toggle" id="viewOnlyBtn" type="button" aria-pressed="false" title="Leave view-only mode" hidden><span class="vo-l">View only</span><span class="vo-s">View</span></button>
+      <button class="edit-toggle" id="editToggle" type="button" aria-pressed="false" title="Turn on editing (E)">Edit</button>
+      <div class="zoom-cluster" role="group" aria-label="Map zoom">
+        <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out (−)">−</button>
+        <button type="button" id="zoomLabel" title="Zoom to 100%">100%</button>
+        <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in (+)">+</button>
+        <button type="button" id="fitView" title="Fit the whole map (0)">Fit</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="editbar" id="editBar" hidden>
+    <button class="ebtn accent" id="addDevice" type="button" title="Add a new device card">+ Device</button>
+    <button class="ebtn accent" id="addZone" type="button" title="Add a new location area">+ Location</button>
+    <button class="ebtn" id="addGroupBtn" type="button" title="Add a new device group">+ Group</button>
+    <span class="ebar-sep" aria-hidden="true"></span>
+    <button class="ebtn" id="undoBtn" type="button" title="Undo (Ctrl+Z)" disabled>Undo</button>
+    <button class="ebtn" id="redoBtn" type="button" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
+    <button class="ebtn" id="snapBtn" type="button" aria-pressed="false" title="Snap moves and sizes to a 10 px grid">Snap: off</button>
+    <span class="ebar-sep" aria-hidden="true"></span>
+    <span class="ebar-label">Drag</span>
+    <button class="ebtn" id="toolMove" type="button" aria-pressed="true" title="Drag to move cards and locations">Move</button>
+    <button class="ebtn" id="toolSelect" type="button" aria-pressed="false" title="Drag a box to select many cards">Select</button>
+    <span class="ebar-sep" aria-hidden="true"></span>
+    <span class="ebar-label">Layout</span>
+    <select class="ebar-sel" id="layoutSel" aria-label="Layout" title="Switch layout"></select>
+    <button class="ebtn" id="layoutNew" type="button" title="Save the current map as a new layout">Save as…</button>
+    <button class="ebtn" id="layoutRename" type="button" title="Rename the current layout">Rename</button>
+    <button class="ebtn" id="layoutDel" type="button" title="Delete the current layout">Delete</button>
+    <span class="ebar-spacer"></span>
+    <button class="ebtn" id="shareBtn" type="button" title="Copy a read-only link with this map in it">View link</button>
+    <button class="ebtn" id="exportBtn" type="button" title="Download a backup file of this map">Export</button>
+    <button class="ebtn" id="importBtn" type="button" title="Load a map file from your computer">Import</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar" aria-label="Map controls">
+      <div class="side-scroll">
+        <section class="side-sec">
+          <div class="sec-head">
+            <h2>Groups</h2>
+            <div class="sec-actions">
+              <button type="button" id="showAll">All</button>
+              <button type="button" id="hideAll">None</button>
+            </div>
+          </div>
+          <div class="group-list" id="groupList"></div>
+          <button type="button" class="add-group-btn" id="addGroup" hidden>+ Add group</button>
+        </section>
+        <section class="side-sec">
+          <div class="sec-head"><h2>Fix a problem</h2></div>
+          <p class="sec-note">Opens the device and its Diagnostics tab.</p>
+          <div class="problem-list" id="problemList"></div>
+        </section>
+      </div>
+      <div class="side-foot">
+        <span id="mapCount"></span>
+        <span class="foot-actions">
+          <button type="button" class="linkbtn" id="viewOnlyLink" title="Lock the map in view-only mode for volunteers">View only</button>
+          <button type="button" class="linkbtn" id="resetMap">Reset map</button>
+        </span>
+      </div>
+    </aside>
+
+    <main class="canvas" id="canvas" aria-label="Church AV map canvas">
+      <div class="world" id="world">
+        <div class="grid" aria-hidden="true"></div>
+        <div id="zones" aria-hidden="true"></div>
+        <svg class="wires" id="wires" viewBox="-4000 -4000 12000 10000" aria-hidden="true"></svg>
+        <div id="nodes"></div>
+      </div>
+      <div class="marquee" id="marquee" hidden aria-hidden="true"></div>
+      <div class="empty-note" id="emptyNote" hidden>All groups are hidden. Turn a group on in the sidebar.</div>
+      <div class="canvas-foot" aria-hidden="true">
+        <div class="legend">
+          <span><i style="--c:var(--audio)"></i>Audio</span>
+          <span><i style="--c:var(--video)"></i>Video</span>
+          <span><i style="--c:var(--net)"></i>Network</span>
+          <span><i style="--c:var(--light)"></i>Lighting</span>
+        </div>
+        <span class="hint" id="canvasHint">Drag the background to pan · Scroll to zoom · Drag a device to move it · Click for details</span>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <aside class="inspector" id="inspector" aria-label="Device details" hidden>
+      <div class="insp-head">
+        <div class="insp-top">
+          <div class="insp-kicker" id="inspKicker"></div>
+          <div class="insp-tools">
+            <button class="tool-btn" id="lockBtn" type="button"></button>
+            <button class="tool-btn" id="inspClose" type="button" aria-label="Close details" title="Close (Esc)"></button>
+          </div>
+        </div>
+        <h2 id="inspName"></h2>
+        <p class="insp-sub" id="inspSub"></p>
+      </div>
+      <div class="insp-tabs" id="inspTabs" role="tablist" aria-label="Device sections"></div>
+      <div class="insp-body" id="inspBody" role="tabpanel" tabindex="-1"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   DATA — edit here to change the map, ports or checks.
+   ========================================================= */
+
+const DEFAULT_GROUPS = [
+  {id:'wireless', name:'Wireless mics', color:'audio'},
+  {id:'stage',    name:'Wired mics & inputs', color:'audio'},
+  {id:'outputs',  name:'Speakers', color:'coral'},
+  {id:'video',    name:'Cameras & screens', color:'video'},
+  {id:'control',  name:'Laptops & network', color:'net'},
+  {id:'core',     name:'Desk hardware', color:'soft'},
+  {id:'lighting', name:'Lighting', color:'light'}
+];
+
+const DEFAULT_ZONES = [
+  {id:'stage', name:'Stage',          x:110, y:36,  w:1760, h:550, note:'back wall at the top · the platform', mark:'up to the back wall'},
+  {id:'foh',   name:'Front of house', x:40,  y:612, w:1880, h:250, note:'congregation · speakers sit at the stage lip', mark:'congregation'},
+  {id:'desk',  name:'Tech desk',      x:220, y:890, w:1660, h:320, note:'booth at the back of church', mark:'where you stand'}
+];
+const MAP_BOUNDS = {x:20, y:20, w:1920, h:1205};
+const KIND_LABEL = {audio:'Audio', video:'Video', net:'Network', light:'Lighting'};
+
+/* --- Reusable diagnostic sets --- */
+const stageInputDiag = (boxIn, label) => [
+  {title:'No sound from ' + label, steps:[
+    'Check the XLR cable at the source and at the DX168 stage box (' + boxIn + ').',
+    'Mute cascade on the SQ5, in order: the channel, then its DCA group, then the global mute groups.',
+    'Is the channel fader up and routed to LR? Select the channel and press Routing.',
+    'Wired condenser or active DI? Select the channel, open Preamp, and turn 48V on.',
+    'Other stage inputs dead too? Check the DX168 Link/Err light and the Cat5e cable to the SQ5.'
+  ]},
+  {title:'Feedback ring on the mic', steps:[
+    'Pull the channel fader down first.',
+    'Press the blue Sel above the fader, press PEQ, and cut the high or mid frequency that rings.'
+  ]}
+];
+const wirelessDiag = (port, name) => [
+  {title:'No sound from ' + name, steps:[
+    'Replace the AA batteries. Check the frequency on the receiver matches this mic.',
+    'Check the XLR from the wireless receiver into the SQ5 (' + port + ').',
+    'Mute cascade on the SQ5: the channel, then its DCA group, then the global mute groups.',
+    'Is the channel fader up and routed to LR? Select the channel and press Routing.',
+    'All wireless mics dead? Check the receiver power and the XLR leads into the SQ5.'
+  ]},
+  {title:'Feedback ring on the mic', steps:[
+    'Pull the channel fader down first.',
+    'Press the blue Sel above the fader, press PEQ, and cut the high or mid frequency that rings.'
+  ]}
+];
+const camDiag = (hdmi, where) => [
+  {title:'Camera picture is missing', steps:[
+    'Check the HDMI cable clicked in at the camera and at ATEM ' + hdmi + '.',
+    'On the ATEM, press ' + hdmi + '. The button must light red (program).',
+    'Check the camera battery or mains power.'
+  ]},
+  {title:'Camera looks dark or grainy', steps:[
+    'On MagicQ PC, bring the Front Wash to 100% when the pastor steps up.',
+    'Check white balance and exposure before the service.',
+    'Make sure the camera is focused and locked in position (' + where + ').'
+  ]}
+];
+
+const DEFAULT_NODES = [
+  /* ---------- Stage: audio ---------- */
+  {id:'dx168', name:'DX168 stage box', role:'STAGE BOX', group:'core', kind:'audio', x:150, y:100, w:184, h:58,
+    sub:'SLink 1–11 in · 3 outs',
+    what:'Stage box at the side of the stage. It takes 11 wired inputs and sends them to the SQ5 down one Cat5e cable. It also sends three mixes back to the stage speakers.',
+    facts:[
+      ['Position','Stage left'],
+      ['Inputs','SLink 1–11: wired mics and instruments'],
+      ['Link','One Cat5e/Cat6 cable to the SQ5 SLink port'],
+      ['Outputs','Out 1 stage monitors · Out 2 band speakers · Out 5/6 Main L/R'],
+      ['Link light','Link/Err must be solid green']
+    ],
+    diag:[
+      {title:'A whole section of stage mics is dead', steps:[
+        'Check the Cat5e/Cat6 cable is clicked in at both ends: the DX168 and the SQ5 SLink port.',
+        'The Link/Err light must be solid green. Not lit? Reseat both ends of the cable.',
+        'If only one instrument is missing, check its XLR at the mic and at the DX168 input.'
+      ]},
+      {title:'Stage monitors or band speakers are quiet', steps:[
+        'Check the speaker cables for SLink Out 1 (stage monitors), Out 2 (band speakers) and Out 5/6 (Main L/R).',
+        'Check the amps are on. Turn amps on last and off first.',
+        'Check the mix levels on the SQ5. Press Mix for the output; press LR to return to house.'
+      ]}
+    ]},
+
+  {id:'keys', name:'Keys', role:'INSTRUMENT', group:'stage', kind:'audio', x:360, y:100, w:158, h:58,
+    sub:'SLink 2 → DX168',
+    what:'Keyboard line on stage. Plugs into DX168 input 2 (SLink 2).',
+    facts:[['SQ5 channel','SLink 2 (DX168 input 2)'],['Cable','XLR'],['Spot on stage','Stage left, next to the band']],
+    diag:stageInputDiag('In 2', 'the keys')},
+  {id:'bass', name:'Bass', role:'INSTRUMENT', group:'stage', kind:'audio', x:360, y:190, w:158, h:58,
+    sub:'SLink 9 → DX168',
+    what:'Bass guitar on stage. Plugs into DX168 input 9 (SLink 9).',
+    facts:[['SQ5 channel','SLink 9 (DX168 input 9)'],['Cable','XLR (from amp or DI)'],['Spot on stage','Stage left']],
+    diag:stageInputDiag('In 9', 'the bass')},
+  {id:'kick', name:'Kick', role:'DRUM MIC', group:'stage', kind:'audio', x:548, y:100, w:158, h:58,
+    sub:'SLink 1 → DX168',
+    what:'Kick drum mic on stage. Plugs into DX168 input 1 (SLink 1).',
+    facts:[['SQ5 channel','SLink 1 (DX168 input 1)'],['Cable','XLR'],['Spot on stage','Drum kit']],
+    diag:stageInputDiag('In 1', 'the kick drum')},
+  {id:'snare', name:'Snare', role:'DRUM MIC', group:'stage', kind:'audio', x:722, y:100, w:158, h:58,
+    sub:'SLink 8 → DX168',
+    what:'Snare drum mic (Behringer) on stage. Plugs into DX168 input 8 (SLink 8).',
+    facts:[['SQ5 channel','SLink 8 (DX168 input 8)'],['Mic','Behringer drum mic'],['Spot on stage','Drum kit']],
+    diag:stageInputDiag('In 8', 'the snare')},
+  {id:'floor-tom', name:'Floor Tom', role:'DRUM MIC', group:'stage', kind:'audio', x:548, y:190, w:158, h:58,
+    sub:'SLink 7 → DX168',
+    what:'Floor tom mic (Behringer) on stage. Plugs into DX168 input 7 (SLink 7).',
+    facts:[['SQ5 channel','SLink 7 (DX168 input 7)'],['Mic','Behringer drum mic'],['Spot on stage','Drum kit']],
+    diag:stageInputDiag('In 7', 'the floor tom')},
+  {id:'tom-2', name:'Tom 2', role:'DRUM MIC', group:'stage', kind:'audio', x:722, y:190, w:158, h:58,
+    sub:'SLink 11 → DX168',
+    what:'Second tom mic (Behringer) on stage. Plugs into DX168 input 11 (SLink 11).',
+    facts:[['SQ5 channel','SLink 11 (DX168 input 11)'],['Mic','Behringer drum mic (labelled “Dum2” in the notes)'],['Spot on stage','Drum kit']],
+    diag:stageInputDiag('In 11', 'tom 2')},
+  {id:'conga', name:'Conga', role:'PERCUSSION MIC', group:'stage', kind:'audio', x:548, y:280, w:158, h:58,
+    sub:'SLink 6 → DX168',
+    what:'Conga mic (Shure SM57) on stage. Plugs into DX168 input 6 (SLink 6).',
+    facts:[['SQ5 channel','SLink 6 (DX168 input 6)'],['Mic','Shure SM57 wired'],['Spot on stage','Percussion, stage left']],
+    diag:stageInputDiag('In 6', 'the conga')},
+  {id:'talking-drum', name:'Talking Drum', role:'PERCUSSION MIC', group:'stage', kind:'audio', x:722, y:280, w:158, h:58,
+    sub:'SLink 10 → DX168',
+    what:'Talking drum mic (Shure SM57) on stage. Plugs into DX168 input 10 (SLink 10).',
+    facts:[['SQ5 channel','SLink 10 (DX168 input 10)'],['Mic','Shure SM57 wired'],['Spot on stage','Percussion, stage left']],
+    diag:stageInputDiag('In 10', 'the talking drum')},
+  {id:'bgv1', name:'BGV 1 mic', role:'VOCAL MIC', group:'stage', kind:'audio', x:900, y:372, w:158, h:58,
+    sub:'SLink 3 → DX168',
+    what:'Background vocal mic 1 (Shure SM57) on stage. Plugs into DX168 input 3 (SLink 3).',
+    facts:[['SQ5 channel','SLink 3 (DX168 input 3)'],['Mic','Shure SM57 wired'],['Spot on stage','Front of stage, centre']],
+    diag:stageInputDiag('In 3', 'BGV 1')},
+  {id:'bgv2', name:'BGV 2 mic', role:'VOCAL MIC', group:'stage', kind:'audio', x:1068, y:372, w:158, h:58,
+    sub:'SLink 4 → DX168',
+    what:'Background vocal mic 2 (Shure SM57) on stage. Plugs into DX168 input 4 (SLink 4).',
+    facts:[['SQ5 channel','SLink 4 (DX168 input 4)'],['Mic','Shure SM57 wired'],['Spot on stage','Front of stage, centre']],
+    diag:stageInputDiag('In 4', 'BGV 2')},
+  {id:'bgv3', name:'BGV 3 mic', role:'VOCAL MIC', group:'stage', kind:'audio', x:1236, y:372, w:158, h:58,
+    sub:'SLink 5 → DX168',
+    what:'Background vocal mic 3 (Shure SM57) on stage. Plugs into DX168 input 5 (SLink 5).',
+    facts:[['SQ5 channel','SLink 5 (DX168 input 5)'],['Mic','Shure SM57 wired'],['Spot on stage','Front of stage, centre']],
+    diag:stageInputDiag('In 5', 'BGV 3')},
+
+  /* ---------- Stage: speakers and screens ---------- */
+  {id:'led-screen', name:'LED screen array', role:'MAIN SCREEN', group:'video', kind:'video', x:908, y:76, w:250, h:64,
+    sub:'Back of stage · ATEM Out 1',
+    what:'The big LED screen array behind the stage. It shows the ATEM program feed (Output 1) through the HDMI-to-VGA converter.',
+    facts:[
+      ['Position','Back of the stage'],
+      ['Input','VGA from the HDMI → VGA converter'],
+      ['Source','ATEM Output 1 (HDMI)'],
+      ['Shows','Program video, lyrics and graphics (DSK)']
+    ],
+    diag:[
+      {title:'A screen is blank', steps:[
+        'Check the ATEM: a live input (1–4) must be lit red, not BLK.',
+        'Check the Output 1 HDMI cable at the ATEM and at the HDMI → VGA converter.',
+        'Converter lost the handshake? Unplug the HDMI cable. Wait 3 seconds. Plug it back in.',
+        'The sleep trap: open the laptop lid, press the spacebar and check the power cable.',
+        'In ProPresenter, the Audience and Stage indicators must be green.'
+      ]},
+      {title:'Lyrics are stuck on screen', steps:[
+        'On the ATEM, tap the glowing DSK 1 TIE or ON AIR button to turn the overlay off.',
+        'In ProPresenter, press F2 (Clear Slide). The background keeps looping.',
+        'Only in an emergency: press F1 (Clear All). It blanks text, backgrounds and audio.'
+      ]}
+    ]},
+  {id:'hdmi-vga', name:'HDMI → VGA converter', role:'CONVERTER', group:'video', kind:'video', x:1200, y:80, w:192, h:56,
+    sub:'Out 1 → LED screen',
+    what:'Changes ATEM Output 1 from HDMI to VGA for the LED screen.',
+    facts:[['Input','ATEM Output 1 (HDMI)'],['Output','LED screen array (VGA)'],['Known trap','It can lose the HDMI handshake and send a blank screen']],
+    diag:[
+      {title:'A screen is blank', steps:[
+        'Unplug the HDMI cable at the ATEM or laptop. Wait 3 seconds. Plug it back in to reset the handshake.',
+        'Check the VGA cable is tight at the converter and at the LED screen.',
+        'Check the ATEM is sending a live input (lit red, not BLK).'
+      ]}
+    ]},
+  {id:'band-speakers', name:'Band speakers', role:'BAND MIX', group:'outputs', kind:'audio', x:360, y:500, w:176, h:58,
+    sub:'Local 3 + SLink Out 2',
+    what:'The band speakers on stage. They get the Band Mix on SQ5 Local 3 and DX168 SLink Out 2.',
+    facts:[['Feed','SQ5 Local 3 (XLR) and DX168 SLink Out 2'],['Position','On stage with the band'],['Mix','Band Mix']],
+    diag:[
+      {title:'The band cannot hear their mix', steps:[
+        'Check the cables at the speakers and at the DX168 Out 2.',
+        'Check the SQ5 Local 3 output and the band mix level.',
+        'Press Mix on the SQ5 for the band mix. Press LR to return to the house mix.'
+      ]}
+    ]},
+  {id:'stage-monitors', name:'Stage monitors', role:'STAGE MIX', group:'outputs', kind:'audio', x:1120, y:516, w:180, h:56,
+    sub:'Wedges · DX168 Out 1',
+    what:'The stage monitor wedges. They get the Stage Mix from DX168 SLink Out 1.',
+    facts:[['Feed','DX168 SLink Out 1 (Stage Mix)'],['Position','Front of stage, facing the singers'],['Control','SQ5 Mix layer → stage mix']],
+    diag:[
+      {title:'The stage cannot hear the monitors', steps:[
+        'Check the Out 1 cable at the DX168 and at the monitor speakers.',
+        'Check the stage mix level on the SQ5. Press Mix for that output; press LR to return to house.',
+        'Check the DX168 Link/Err light and the Cat5e cable.'
+      ]}
+    ]},
+
+  /* ---------- Wireless mics ---------- */
+  {id:'hh1', name:'HH1', role:'WIRELESS MIC', group:'wireless', kind:'audio', x:900, y:444, w:168, h:58,
+    sub:'SM58 · SQ5 Local 1',
+    what:'Handheld wireless mic 1 (Shure SM58). Its receiver feeds SQ5 Local 1.',
+    facts:[['Mic','Shure SM58 wireless handheld'],['SQ5 input','Local 1 (XLR)'],['Receiver','Wireless receiver at the tech desk'],['Power','AA batteries']],
+    diag:wirelessDiag('Local 1', 'HH1')},
+  {id:'lead', name:'Lead mic', role:'WIRELESS MIC', group:'wireless', kind:'audio', x:1084, y:444, w:168, h:58,
+    sub:'SM58 · SQ5 Local 2',
+    what:'Wireless mic for the lead singer (Shure SM58). Its receiver feeds SQ5 Local 2.',
+    facts:[['Mic','Shure SM58 wireless handheld'],['SQ5 input','Local 2 (XLR)'],['Receiver','Wireless receiver at the tech desk'],['Power','AA batteries']],
+    diag:wirelessDiag('Local 2', 'the lead mic')},
+  {id:'announcement', name:'Announcement mic', role:'WIRELESS MIC', group:'wireless', kind:'audio', x:1268, y:444, w:170, h:58,
+    sub:'SM58 · SQ5 Local 3',
+    what:'Wireless mic for announcements (Shure SM58). Its receiver feeds SQ5 Local 3.',
+    facts:[['Mic','Shure SM58 wireless handheld'],['SQ5 input','Local 3 (XLR)'],['Receiver','Wireless receiver at the tech desk'],['Power','AA batteries']],
+    diag:wirelessDiag('Local 3', 'the announcement mic')},
+  {id:'pastor', name:'Pastor’s mic', role:'WIRELESS MIC', group:'wireless', kind:'audio', x:1470, y:300, w:158, h:58,
+    sub:'Shure · SQ5 Local 4',
+    what:'Wireless mic for the pastor. Its receiver feeds SQ5 Local 4.',
+    facts:[['Mic','Shure wireless'],['SQ5 input','Local 4 (XLR)'],['Receiver','Wireless receiver at the tech desk'],['Power','AA batteries'],['Spot on stage','Near the pulpit']],
+    diag:wirelessDiag('Local 4', 'the pastor’s mic')},
+  {id:'phenyx1', name:'Phenyx 1', role:'WIRELESS MIC', group:'wireless', kind:'audio', x:1440, y:98, w:158, h:58,
+    sub:'Phenyx Pro · Local 5',
+    what:'Spare wireless handheld (Phenyx Pro). Its receiver feeds SQ5 Local 5.',
+    facts:[['Mic','Phenyx Pro wireless'],['SQ5 input','Local 5 (XLR)'],['Receiver','Wireless receiver at the tech desk'],['Power','AA batteries']],
+    diag:wirelessDiag('Local 5', 'Phenyx 1')},
+  {id:'phenyx2', name:'Phenyx 2', role:'WIRELESS MIC', group:'wireless', kind:'audio', x:1608, y:98, w:158, h:58,
+    sub:'Phenyx Pro · Local 6',
+    what:'Spare wireless handheld (Phenyx Pro). Its receiver feeds SQ5 Local 6.',
+    facts:[['Mic','Phenyx Pro wireless'],['SQ5 input','Local 6 (XLR)'],['Receiver','Wireless receiver at the tech desk'],['Power','AA batteries']],
+    diag:wirelessDiag('Local 6', 'Phenyx 2')},
+  {id:'phenyx3', name:'Phenyx 3', role:'WIRELESS MIC', group:'wireless', kind:'audio', x:1440, y:176, w:158, h:58,
+    sub:'Phenyx Pro · Local 7',
+    what:'Spare wireless handheld (Phenyx Pro). Its receiver feeds SQ5 Local 7.',
+    facts:[['Mic','Phenyx Pro wireless'],['SQ5 input','Local 7 (XLR)'],['Receiver','Wireless receiver at the tech desk'],['Power','AA batteries']],
+    diag:wirelessDiag('Local 7', 'Phenyx 3')},
+  {id:'phenyx4', name:'Phenyx 4', role:'WIRELESS MIC', group:'wireless', kind:'audio', x:1608, y:176, w:158, h:58,
+    sub:'Phenyx Pro · Local 8',
+    what:'Spare wireless handheld (Phenyx Pro). Its receiver feeds SQ5 Local 8.',
+    facts:[['Mic','Phenyx Pro wireless'],['SQ5 input','Local 8 (XLR)'],['Receiver','Wireless receiver at the tech desk'],['Power','AA batteries']],
+    diag:wirelessDiag('Local 8', 'Phenyx 4')},
+
+  /* ---------- Front of house ---------- */
+  {id:'main-lr', name:'Main L/R speakers', role:'HOUSE SPEAKERS', group:'outputs', kind:'audio', x:150, y:660, w:186, h:58,
+    sub:'DX168 SLink Out 5/6',
+    what:'The main house speakers, left and right. The SQ5 feeds them Main L/R on SLink outputs 5/6 through the DX168.',
+    facts:[['Feed','SQ5 SLink outputs 5/6, via the DX168'],['Amps','House amps at the front. On last, off first.'],['Position','Front of house, either side of the stage']],
+    diag:[
+      {title:'No sound in the room', steps:[
+        'Are the house amps on? Turn amps on last and off first.',
+        'Check the Main L/R cables at the DX168 Out 5/6 and at the amps.',
+        'Check the SQ5: channel routed to LR, LR fader up, no mute group active.',
+        'Whole stage quiet too? Check the DX168 Link/Err light and the Cat5e cable.'
+      ]},
+      {title:'Power sequence (amps last on, first off)', steps:[
+        'Power ON: turn on Sockets 1 & 2 (back of church) to boot network, ATEM, laptops and DX168. Then lighting and the SQ5. Turn on the front speakers last.',
+        'Power OFF: turn off the front speakers first, then the SQ5, then Sockets 1 & 2 and the rest.'
+      ]}
+    ]},
+  {id:'sub', name:'Sub · EV Q44', role:'SUBWOOFER', group:'outputs', kind:'audio', x:380, y:662, w:166, h:58,
+    sub:'Local 10 · front left',
+    what:'The EV Q44 subwoofer at the front left. It gets the SQ5 Local 10 output.',
+    facts:[['Model','EV Q44'],['Input','SQ5 Local 10 (XLR)'],['Position','Front left of the stage'],['Power','Stage amp switch']],
+    diag:[
+      {title:'No low end from the sub', steps:[
+        'Check the Local 10 XLR at the SQ5 and at the sub amp.',
+        'Check the sub amp is on.',
+        'Check the SQ5 Local 10 output level.'
+      ]}
+    ]},
+  {id:'bmpc4k', name:'BMPC 4K', role:'CAMERA 1 · FOH', group:'video', kind:'video', x:830, y:722, w:192, h:64,
+    sub:'Cinema Camera 4K · HDMI 1',
+    what:'Blackmagic Cinema Camera 4K, the main front-of-house camera. It sends picture to ATEM HDMI input 1.',
+    facts:[
+      ['Role','Camera 1, front of house'],
+      ['Output','HDMI 1 → ATEM Mini Extreme'],
+      ['Position','Centre aisle on a tripod'],
+      ['Before service','White-balanced, focused and locked in position'],
+      ['Directing','Change angle within about 10 seconds during worship. Tight shots: eyes on the top-third line.']
+    ],
+    diag:camDiag('Input 1', 'front of house, centre aisle')},
+  {id:'remote-cam', name:'Remote camera', role:'CAMERA 2 · SIDE ANGLE', group:'video', kind:'video', x:1430, y:712, w:186, h:62,
+    sub:'HDMI 2 → ATEM',
+    what:'The side-angle camera. It sends picture to ATEM HDMI input 2 for cutaways.',
+    facts:[['Role','Camera 2, side angle'],['Output','HDMI 2 → ATEM Mini Extreme'],['Before service','White-balanced, focused and locked in position']],
+    diag:camDiag('Input 2', 'side angle')},
+
+  /* ---------- Tech desk ---------- */
+  {id:'sq5', name:'Allen & Heath SQ5', role:'MAIN MIXER', group:'core', kind:'audio', x:510, y:956, w:236, h:86, hub:true,
+    sub:'House, stage and stream mixes',
+    what:'The main mixer for everything you hear. It makes the house mix, the stage and band mixes, and a separate stream mix.',
+    facts:[
+      ['Position','Tech desk'],
+      ['Local inputs','1–8 wireless mics · 16 Laptop 2 aux'],
+      ['Stage inputs','SLink 1–11 from the DX168 stage box'],
+      ['Talkback','Desk jack (cheap wired mic)'],
+      ['Local outputs','3 Band mix · 10 Sub · A/B Stream L/R'],
+      ['SLink outputs','1 Stage mix · 2 Band mix · 5/6 Main L/R'],
+      ['Control','Ethernet 2 to the router · SQ MixPad on the booth iPad'],
+      ['Key buttons','LR = house mix · Mix = another mix · Routing = where a channel goes']
+    ],
+    io:{
+      inputs:[
+        {port:'Local 1 (XLR)', name:'HH1', note:'Shure SM58 wireless handheld'},
+        {port:'Local 2 (XLR)', name:'Lead mic', note:'Shure SM58 wireless handheld'},
+        {port:'Local 3 (XLR)', name:'Announcement mic', note:'Shure SM58 wireless handheld'},
+        {port:'Local 4 (XLR)', name:'Pastor’s mic', note:'Shure wireless'},
+        {port:'Local 5 (XLR)', name:'Phenyx 1', note:'Phenyx Pro wireless'},
+        {port:'Local 6 (XLR)', name:'Phenyx 2', note:'Phenyx Pro wireless'},
+        {port:'Local 7 (XLR)', name:'Phenyx 3', note:'Phenyx Pro wireless'},
+        {port:'Local 8 (XLR)', name:'Phenyx 4', note:'Phenyx Pro wireless'},
+        {port:'Local 16 (XLR)', name:'Laptop 2', note:'Aux audio from the presenting laptop'},
+        {port:'Talkback (jack)', name:'Talkback mic', note:'Wired mic at the desk'},
+        {port:'SLink 1 (DX168)', name:'Kick', note:'Stage box input 1'},
+        {port:'SLink 2 (DX168)', name:'Keys', note:'Stage box input 2'},
+        {port:'SLink 3 (DX168)', name:'BGV 1 mic', note:'Stage box input 3 · Shure SM57'},
+        {port:'SLink 4 (DX168)', name:'BGV 2 mic', note:'Stage box input 4 · Shure SM57'},
+        {port:'SLink 5 (DX168)', name:'BGV 3 mic', note:'Stage box input 5 · Shure SM57'},
+        {port:'SLink 6 (DX168)', name:'Conga', note:'Stage box input 6 · Shure SM57'},
+        {port:'SLink 7 (DX168)', name:'Floor Tom', note:'Stage box input 7 · Behringer drum mic'},
+        {port:'SLink 8 (DX168)', name:'Snare', note:'Stage box input 8 · Behringer drum mic'},
+        {port:'SLink 9 (DX168)', name:'Bass', note:'Stage box input 9'},
+        {port:'SLink 10 (DX168)', name:'Talking Drum', note:'Stage box input 10 · Shure SM57'},
+        {port:'SLink 11 (DX168)', name:'Tom 2', note:'Stage box input 11 · Behringer drum mic'},
+        {port:'Ethernet 2', name:'Virgin Media router', note:'Network control and SQ MixPad'}
+      ],
+      outputs:[
+        {port:'SLink 5/6 · via DX168', name:'Main L/R', note:'House speakers', tag:'House'},
+        {port:'Local 10 (XLR)', name:'Sub', note:'EV Q44 subwoofer, front left', tag:'House'},
+        {port:'SLink 1 · via DX168', name:'Stage Mix', note:'Stage monitors (wedges)', tag:'Stage'},
+        {port:'SLink 2 · via DX168', name:'Band Mix', note:'Band speakers', tag:'Stage'},
+        {port:'Local 3 (XLR)', name:'Band Mix', note:'Band speakers', tag:'Stage'},
+        {port:'A/B (jack)', name:'Stream L/R', note:'To Xenyx 802 → ATEM Mic 1 → stream', tag:'Stream'}
+      ]
+    },
+    diag:[
+      {title:'No sound in the room', steps:[
+        'Check the mute cascade on the SQ5 in order: the channel, then its DCA group, then the global mute groups.',
+        'Press LR to show the house mix. Is the channel fader up and routed to LR? Press Routing to check.',
+        'If a whole section of mics is dead, check the DX168 stage box: cable clicked in, Link/Err solid green.',
+        'Check the house amps are on. Turn amps on last and off first.',
+        'Wireless mics: check the AA batteries. Wired condensers: select the channel, open Preamp, turn 48V on.'
+      ]},
+      {title:'A microphone is dead', steps:[
+        'Mute cascade on the SQ5, in order: the channel, then its DCA group, then the global mute groups.',
+        'Wireless mic: replace the AA batteries and check the frequency on the receiver.',
+        'Wired condenser or active DI: select the channel, open Preamp, and turn 48V on.',
+        'Routing: press Routing and check the channel is sent to LR.',
+        'Whole section dead? Check the DX168 Link/Err light and the Cat5e cable.'
+      ]},
+      {title:'Feedback ring on a mic', steps:[
+        'Pull the channel fader down immediately.',
+        'Press the blue Sel above the fader, press PEQ, and cut the high or mid frequency that rings.'
+      ]},
+      {title:'Hiss, buzz or static', steps:[
+        'Do not crank the master fader. It only makes the noise louder.',
+        'Drop the master or stream output level. Raise the gain at the source (the mic or the Xenyx 802).',
+        'Loud buzz? A 3.5 mm aux or 1/4-inch cable is probably unplugged. Mute the channel at once, then plug it back in.'
+      ]},
+      {title:'Stream mix is wrong or silent', steps:[
+        'Press Mix for the stream output. The faders now show only that mix. Check the stream mix fader and routing.',
+        'Press LR to return to the house mix.',
+        'Follow the A/B jack to the Xenyx 802, then Mic 1 on the ATEM.',
+        'On the ATEM, Mic 1 ON must be lit red and every AFV button must be off.'
+      ]}
+    ]},
+
+  {id:'atem', name:'ATEM Mini Extreme', role:'SWITCHER + ENCODER', group:'core', kind:'video', x:850, y:960, w:220, h:82, hub:true,
+    sub:'Screens · stream · switching',
+    what:'The video switcher. It picks the camera or laptop for the screens, and sends the program plus the stream mix to Laptop 1 (OBS) over USB-C.',
+    facts:[
+      ['Position','Tech desk'],
+      ['Inputs','Mic 1 stream mix · HDMI 1–4'],
+      ['Outputs','Out 1 LED wall · Out 2 Samsung monitor · Out 3 USB-C to Laptop 1'],
+      ['Stream audio','Mic 1 ON lit red. Every AFV button off.'],
+      ['Panic buttons','FTB fades everything to black · DSK overlays lyrics and graphics'],
+      ['Control','Ethernet to the Virgin Media router']
+    ],
+    io:{
+      inputs:[
+        {port:'Mic 1 (4.4 mm)', name:'Stream mix', note:'From SQ5 A/B jack via Xenyx 802', tag:'Stream'},
+        {port:'HDMI 1', name:'BMPC 4K', note:'Camera 1 · centre aisle'},
+        {port:'HDMI 2', name:'Remote camera', note:'Camera 2 · side angle'},
+        {port:'HDMI 3', name:'Laptop 1', note:'AV control assist'},
+        {port:'HDMI 4', name:'Laptop 2', note:'ProPresenter slides'},
+        {port:'Ethernet', name:'Virgin Media router', note:'ATEM control software', tag:'Control'}
+      ],
+      outputs:[
+        {port:'Output 1 (HDMI)', name:'LED screen array', note:'Via HDMI → VGA converter', tag:'House'},
+        {port:'Output 2 (HDMI)', name:'Samsung monitor', note:'Booth display', tag:'Booth'},
+        {port:'Output 3 (USB-C)', name:'Laptop 1', note:'OBS sees the ATEM as a webcam', tag:'Stream'}
+      ]
+    },
+    diag:[
+      {title:'No sound on the stream', steps:[
+        'Above Mic 1, the ON button must be lit red. This keeps the SQ5 stream mix live.',
+        'Every AFV button must be OFF (unlit). AFV cuts the audio when you change camera.',
+        'In the Blackmagic software, confirm the ATEM audio input for Mic 1 is switched ON.',
+        'Check the Xenyx 802. The SQ5 stream mix leaves on the A/B jack and goes through the Xenyx to ATEM Mic 1.',
+        'Wear closed-back headphones on Laptop 1. Trust the headphones, not the room.'
+      ]},
+      {title:'Everything went black', steps:[
+        'Check FTB (Fade to Black). If it is flashing red, press it again to fade back in.',
+        'A live input (1–4) must be lit red, not BLK.',
+        'Check the USB-C cable (Output 3) is in Laptop 1 and OBS sees the ATEM as a webcam.'
+      ]},
+      {title:'Lyrics or graphics stuck over the cameras', steps:[
+        'Tap the glowing DSK 1 TIE or ON AIR button to turn the overlay off.',
+        'In ProPresenter, press F2 (Clear Slide). The background keeps looping.',
+        'Only in an emergency: press F1 (Clear All).'
+      ]},
+      {title:'Stream is laggy or frozen', steps:[
+        'Check Laptop 1: CPU load and the bitrate indicator (a steady green square).',
+        'If the ATEM cache fills up, stop the stream. Check the stream key is there and the stream quality is not too high.',
+        'Still failing? Switch to streaming from OBS on Laptop 1.',
+        'Check the network cables in church at the Virgin Media router.'
+      ]}
+    ]},
+
+  {id:'xenyx', name:'Xenyx 802', role:'STREAM PASSTHROUGH', group:'core', kind:'audio', x:800, y:1100, w:172, h:58,
+    sub:'Stream mix → ATEM Mic 1',
+    what:'Small stereo mixer at the desk. It carries the SQ5 stream mix (A/B jack) into ATEM Mic 1.',
+    facts:[['Position','Tech desk, near the ATEM'],['Input','SQ5 A/B jack (Stream L/R)'],['Output','4.4 mm jack → ATEM Mic 1'],['Job','Keeps stream audio separate from the room']],
+    io:{
+      inputs:[{port:'A/B (jack)', name:'SQ5 stream mix', note:'Stream L/R from the SQ5', tag:'Stream'}],
+      outputs:[{port:'Output (4.4 mm)', name:'ATEM Mic 1', note:'Keeps the stream audio alive', tag:'Stream'}]
+    },
+    diag:[
+      {title:'No sound on the stream', steps:[
+        'Check the cables at the SQ5 A/B jack and at the ATEM Mic 1 input.',
+        'Turn the Xenyx volume up, but do not overdrive it.',
+        'On the ATEM, Mic 1 ON must be lit red and every AFV button must be off.'
+      ]},
+      {title:'Hiss, buzz or static', steps:[
+        'Drop the master or stream output level, then raise the gain at the Xenyx 802.',
+        'Check the 4.4 mm and jack cables are fully seated.',
+        'Loud buzz? A cable is probably unplugged. Mute the channel, then reseat the cable.'
+      ]}
+    ]},
+
+  {id:'magicq', name:'MagicQ PC', role:'LIGHTING CONTROL', group:'lighting', kind:'light', x:280, y:976, w:170, h:56,
+    sub:'Stage lighting cues',
+    what:'Lighting control on a PC. It runs the stage light cues (walk-in, worship, sermon) through a DMX output box.',
+    facts:[
+      ['Position','Tech desk'],
+      ['Cues','Exec screen buttons and 10 playback faders'],
+      ['Key cues','Walk-in (house at 100%) · worship colour · sermon front wash at 100%'],
+      ['Panic fader','Grand Master (GM) controls all light output'],
+      ['Connection','USB dongle or Ethernet to the DMX box. “Demo Mode” means it is disconnected.']
+    ],
+    diag:[
+      {title:'The stage is pitch black', steps:[
+        'Check the Grand Master (GM) fader. If it is pulled down, nothing outputs.',
+        'Check if BLIND mode is active (button near the top). Turn it off.',
+        'Check the USB dongle or Ethernet cable. “Demo Mode” at the top means MagicQ lost the DMX box.'
+      ]},
+      {title:'A rogue light is flashing and will not stop', steps:[
+        'Press SHIFT + REL (Release All) to clear all active cues.',
+        'Push your main wash fader back up.',
+        'Release an old look: bring its playback fader down to 0, or press REL above it.'
+      ]},
+      {title:'Lights are wrong on camera', steps:[
+        'Bring the Front Wash to 100% the moment the pastor steps up. Without it the cameras look grainy and dark.',
+        'Bring the house lights up enough for people to read.',
+        'Do not use fast, flashing cues during a slow acoustic song.'
+      ]}
+    ]},
+
+  {id:'stage-lights', name:'Stage lights', role:'LIGHTING', group:'lighting', kind:'light', x:1200, y:280, w:168, h:58,
+    sub:'DMX from MagicQ PC',
+    what:'The stage lighting rig. MagicQ PC sends it DMX cues through a USB or Ethernet DMX box: house lights, colour washes and the front white wash.',
+    facts:[
+      ['Control','MagicQ PC at the tech desk (DMX out)'],
+      ['Position','Over the stage'],
+      ['Key looks','Walk-in (house at 100%) · worship colour · sermon front wash at 100%'],
+      ['On camera','Front wash must be at 100% when the pastor speaks, or the cameras look grainy and dark']
+    ]},
+
+  {id:'laptop1', name:'Laptop 1', role:'AV CONTROL + OBS', group:'control', kind:'video', x:1150, y:962, w:188, h:66,
+    sub:'OBS backup · ATEM webcam',
+    what:'AV control laptop. It also runs OBS as the backup stream: OBS sees the ATEM as a webcam through USB-C Output 3.',
+    facts:[
+      ['Position','Tech desk'],
+      ['Video in','ATEM Output 3 (USB-C) shows as a webcam'],
+      ['To ATEM','HDMI 3 (AV control assist)'],
+      ['Stream','OBS → YouTube RTMP'],
+      ['Monitor','Closed-back headphones plug in here']
+    ],
+    diag:[
+      {title:'Stream is laggy or frozen', steps:[
+        'Check CPU load and the bitrate indicator on OBS. It should be a steady green square.',
+        'If the ATEM cache fills up, stop the stream. Check the stream key is there and the quality is not too high.',
+        'Still failing? Switch to streaming from OBS on Laptop 1.',
+        'Check the network cables at the Virgin Media router.'
+      ]},
+      {title:'Stream has no sound', steps:[
+        'Wear closed-back headphones on Laptop 1. Trust the headphones, not the room.',
+        'Check the ATEM: Mic 1 ON lit red, AFV buttons off.',
+        'Check that OBS is listening to the ATEM webcam audio.'
+      ]},
+      {title:'Laptop went to sleep (no signal)', steps:[
+        'Open the laptop lid, press the spacebar and check the power cable.',
+        'Unplug the USB-C cable from ATEM Output 3. Wait 3 seconds. Plug it back in.',
+        'In OBS, check the ATEM still shows as a webcam.'
+      ]}
+    ]},
+
+  {id:'laptop2', name:'Laptop 2', role:'PROPRESENTER', group:'control', kind:'video', x:1380, y:962, w:188, h:66,
+    sub:'HDMI 4 + SQ5 Local 16',
+    what:'Presenting laptop. ProPresenter sends slides to the ATEM (HDMI 4) and stereo audio to the SQ5 (Local 16).',
+    facts:[
+      ['Position','Tech desk'],
+      ['Video out','HDMI 4 → ATEM input 4'],
+      ['Audio out','SQ5 Local 16 (aux)'],
+      ['Outputs','Audience and Stage indicators must be green'],
+      ['Network','Church network + Tailscale. This dashboard runs here.'],
+      ['Clear keys','F2 clears slide text · F1 clears all']
+    ],
+    diag:[
+      {title:'Lyrics are stuck on screen', steps:[
+        'In ProPresenter, press F2 (Clear Slide). The background keeps looping.',
+        'Only in an emergency: press F1 (Clear All). It blanks text, backgrounds and audio.',
+        'On the ATEM, tap the glowing DSK 1 TIE or ON AIR button to turn the overlay off.'
+      ]},
+      {title:'A screen shows the Windows desktop', steps:[
+        'Top right of ProPresenter: the Audience and Stage indicators must be green. Click them to turn outputs on.',
+        'Open Screens > Configure Screens. Set Audience to the correct external HDMI display, not Unassigned.'
+      ]},
+      {title:'Screen or stream is blank', steps:[
+        'Open the lid, press the spacebar, check the power cable.',
+        'Unplug the HDMI cable at the laptop. Wait 3 seconds. Plug it back in.',
+        'On the ATEM, input 4 must be lit red when it is live.',
+        'Check the ATEM is sending Output 1 / Output 2 to the screens.'
+      ]},
+      {title:'Slides or graphics need fixing', steps:[
+        'Select all slides (Ctrl+A), right-click > Themes > Church Worship Theme.',
+        'Graphics must be 1920x1080 (16:9) before they go into ProPresenter.',
+        'Press F2 during long instrumentals so the last line does not stay on screen.'
+      ]}
+    ]},
+
+  {id:'ipad', name:'Booth iPad', role:'REMOTE MIXER', group:'control', kind:'net', x:1660, y:968, w:160, h:56,
+    sub:'SQ MixPad on Wi-Fi',
+    what:'The booth iPad runs SQ MixPad, the remote app for the SQ5. Walk the room to hear the mix, or go on stage to set monitor mixes.',
+    facts:[['App','SQ MixPad, the official SQ remote app'],['Link','Wi-Fi → Virgin Media router → SQ5'],['Use','Hear the mix from the seats and tune monitors on stage'],['Note','It controls the mix. It is not a separate audio path.']],
+    diag:[
+      {title:'The iPad cannot connect to the SQ5', steps:[
+        'Join the church Wi-Fi on the iPad.',
+        'Check the SQ5 is on and linked to the network (Ethernet 2 to the router).',
+        'Close and reopen SQ MixPad, then pick the SQ5 from the list.'
+      ]}
+    ]},
+
+  {id:'talkback', name:'Talkback mic', role:'TALKBACK', group:'stage', kind:'audio', x:460, y:1106, w:160, h:56,
+    sub:'Desk jack → SQ5',
+    what:'A cheap wired mic on the desk jack. Use it to talk to the stage.',
+    facts:[['SQ5 input','Talkback (jack)'],['Position','Tech desk'],['Use','Talk to the band and singers between songs']],
+    diag:[
+      {title:'Nobody can hear talkback', steps:[
+        'Check the mic is fully plugged into the talkback jack on the SQ5.',
+        'Check the talkback channel is not muted on the SQ5 and its level is up.',
+        'Check the stage monitor or band speaker feed is on.'
+      ]}
+    ]},
+
+  {id:'samsung-monitor', name:'Samsung monitor', role:'BOOTH DISPLAY', group:'video', kind:'video', x:1370, y:1100, w:200, h:60,
+    sub:'ATEM Output 2 · HDMI',
+    what:'The Samsung monitor at the tech desk. It shows ATEM Output 2 for the operator.',
+    facts:[['Input','ATEM Output 2 (HDMI)'],['Position','Tech desk'],['Use','Operator view of the program feed']],
+    diag:[
+      {title:'The booth monitor is blank', steps:[
+        'Check the HDMI cable at ATEM Output 2 and at the monitor.',
+        'Check the monitor input source is set to HDMI.',
+        'Check the ATEM is on a live input (lit red), not BLK.',
+        'Everything black? FTB may be flashing red. Press it again to fade back in.'
+      ]}
+    ]},
+
+  {id:'router', name:'Virgin Media router', role:'NETWORK HUB', group:'control', kind:'net', x:1660, y:1102, w:170, h:56,
+    sub:'ATEM · SQ5 · Wi-Fi',
+    what:'The church internet router. It links the ATEM, the SQ5 and the booth iPad, and carries the stream to YouTube.',
+    facts:[
+      ['Position','Tech desk area'],
+      ['Wired','ATEM control · SQ5 Ethernet 2'],
+      ['Wi-Fi','Booth iPad (SQ MixPad)'],
+      ['Also','ProPresenter laptop on the church network (Tailscale remote link)'],
+      ['Internet','Feed for the YouTube stream']
+    ],
+    diag:[
+      {title:'Stream is laggy or frozen', steps:[
+        'Check the network cables at the Virgin Media router.',
+        'Check the stream key matches and the YouTube RTMP destinations are confirmed.',
+        'Run a private test stream 15 minutes before going live.',
+        'Still failing? Check Laptop 1 and the ATEM stream settings.'
+      ]},
+      {title:'Control apps cannot reach the desk', steps:[
+        'Check the Ethernet cables for ATEM control and SQ5 Ethernet 2.',
+        'Check the SQ5 and ATEM network lights.',
+        'Reconnect the iPad to the church Wi-Fi.'
+      ]}
+    ]}
+];
+
+const DEFAULT_EDGES = [
+  /* Stage wired inputs → DX168 */
+  {from:'kick', to:'dx168', label:'In 1', a:'XLR', b:'In 1', kind:'audio'},
+  {from:'keys', to:'dx168', label:'In 2', a:'XLR', b:'In 2', kind:'audio'},
+  {from:'bgv1', to:'dx168', label:'In 3', a:'XLR', b:'In 3', kind:'audio'},
+  {from:'bgv2', to:'dx168', label:'In 4', a:'XLR', b:'In 4', kind:'audio'},
+  {from:'bgv3', to:'dx168', label:'In 5', a:'XLR', b:'In 5', kind:'audio'},
+  {from:'conga', to:'dx168', label:'In 6', a:'XLR', b:'In 6', kind:'audio'},
+  {from:'floor-tom', to:'dx168', label:'In 7', a:'XLR', b:'In 7', kind:'audio'},
+  {from:'snare', to:'dx168', label:'In 8', a:'XLR', b:'In 8', kind:'audio'},
+  {from:'bass', to:'dx168', label:'In 9', a:'XLR', b:'In 9', kind:'audio'},
+  {from:'talking-drum', to:'dx168', label:'In 10', a:'XLR', b:'In 10', kind:'audio'},
+  {from:'tom-2', to:'dx168', label:'In 11', a:'XLR', b:'In 11', kind:'audio'},
+
+  /* SLink trunk and stage outputs */
+  {from:'dx168', to:'sq5', label:'Cat5e SLink', a:'SLink', b:'SLink', kind:'audio', bidir:true},
+  {from:'dx168', to:'stage-monitors', label:'Out 1', a:'Out 1 (SLink 1)', b:'XLR in', kind:'audio'},
+  {from:'dx168', to:'band-speakers', label:'Out 2', a:'Out 2 (SLink 2)', b:'XLR in', kind:'audio'},
+  {from:'dx168', to:'main-lr', label:'Out 5/6 · Main L/R', a:'Out 5/6 (SLink)', b:'XLR in', kind:'audio'},
+  {from:'sq5', to:'band-speakers', label:'Local 3 · Band Mix', a:'Local 3 (XLR)', b:'XLR in', kind:'audio'},
+  {from:'sq5', to:'sub', label:'Local 10', a:'Local 10 (XLR)', b:'XLR in', kind:'audio'},
+
+  /* Wireless mics → SQ5 */
+  {from:'hh1', to:'sq5', label:'Local 1', a:'Wireless', b:'Local 1', kind:'audio', dashed:true},
+  {from:'lead', to:'sq5', label:'Local 2', a:'Wireless', b:'Local 2', kind:'audio', dashed:true},
+  {from:'announcement', to:'sq5', label:'Local 3', a:'Wireless', b:'Local 3', kind:'audio', dashed:true},
+  {from:'pastor', to:'sq5', label:'Local 4', a:'Wireless', b:'Local 4', kind:'audio', dashed:true},
+  {from:'phenyx1', to:'sq5', label:'Local 5', a:'Wireless', b:'Local 5', kind:'audio', dashed:true},
+  {from:'phenyx2', to:'sq5', label:'Local 6', a:'Wireless', b:'Local 6', kind:'audio', dashed:true},
+  {from:'phenyx3', to:'sq5', label:'Local 7', a:'Wireless', b:'Local 7', kind:'audio', dashed:true},
+  {from:'phenyx4', to:'sq5', label:'Local 8', a:'Wireless', b:'Local 8', kind:'audio', dashed:true},
+
+  /* Desk audio */
+  {from:'talkback', to:'sq5', label:'Talkback jack', a:'Jack', b:'Talkback (jack)', kind:'audio'},
+  {from:'laptop2', to:'sq5', label:'Local 16 · aux', a:'Audio out (aux)', b:'Local 16 (aux)', kind:'audio', route:{a:'bottom', b:'bottom'}, bow:90},
+  {from:'sq5', to:'xenyx', label:'A/B · Stream L/R', a:'A/B jack · Stream L/R', b:'In (stereo)', kind:'audio'},
+  {from:'xenyx', to:'atem', label:'Mic 1', a:'Out (4.4 mm)', b:'Mic 1 (4.4 mm)', kind:'audio'},
+
+  /* Video */
+  {from:'bmpc4k', to:'atem', label:'HDMI 1', a:'HDMI out', b:'Input 1', kind:'video'},
+  {from:'remote-cam', to:'atem', label:'HDMI 2', a:'HDMI out', b:'Input 2', kind:'video'},
+  {from:'laptop1', to:'atem', label:'HDMI 3', a:'HDMI out (control)', b:'Input 3', kind:'video'},
+  {from:'laptop2', to:'atem', label:'HDMI 4', a:'HDMI out (slides)', b:'Input 4', kind:'video'},
+  {from:'atem', to:'hdmi-vga', label:'Out 1 · HDMI', a:'Output 1 (HDMI)', b:'HDMI in', kind:'video'},
+  {from:'hdmi-vga', to:'led-screen', label:'VGA', a:'VGA out', b:'VGA in', kind:'video'},
+  {from:'atem', to:'samsung-monitor', label:'Out 2 · HDMI', a:'Output 2 (HDMI)', b:'HDMI in', kind:'video'},
+  {from:'atem', to:'laptop1', label:'Out 3 · USB-C', a:'Output 3 (USB-C)', b:'USB-C (ATEM webcam)', kind:'video'},
+
+  /* Network */
+  {from:'router', to:'atem', label:'ATEM control', a:'Ethernet', b:'Ethernet (ATEM)', kind:'net', bidir:true},
+  {from:'router', to:'sq5', label:'Ethernet 2', a:'Ethernet', b:'Ethernet 2 (SQ5)', kind:'net', bidir:true},
+  {from:'router', to:'laptop2', label:'Network · Tailscale', a:'Network', b:'Network (ProPresenter)', kind:'net', bidir:true},
+  {from:'router', to:'ipad', label:'Wi-Fi · SQ MixPad', a:'Wi-Fi', b:'Wi-Fi (SQ MixPad)', kind:'net', bidir:true},
+
+  /* Lighting */
+  {from:'magicq', to:'stage-lights', label:'DMX', a:'DMX out', b:'DMX in', kind:'light'}
+];
+
+const DEFAULT_SYMPTOMS = [
+  {label:'No sound in the room', node:'sq5', section:'No sound in the room'},
+  {label:'No sound on the stream', node:'atem', section:'No sound on the stream'},
+  {label:'A microphone is dead', node:'sq5', section:'A microphone is dead'},
+  {label:'A screen is blank', node:'led-screen', section:'A screen is blank'},
+  {label:'Everything went black', node:'atem', section:'Everything went black'},
+  {label:'Lyrics stuck on screen', node:'laptop2', section:'Lyrics are stuck on screen'},
+  {label:'Hiss, buzz or static', node:'xenyx', section:'Hiss, buzz or static'},
+  {label:'Stream is laggy or frozen', node:'laptop1', section:'Stream is laggy or frozen'}
+];
+
+/* =========================================================
+   STATE + HELPERS
+   ========================================================= */
+const STORE_KEY = 'techdesk-map-v1';
+const $ = id => document.getElementById(id);
+const canvas = $('canvas'), world = $('world');
+const inspector = $('inspector'), inspBody = $('inspBody'), inspTabs = $('inspTabs');
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clone = o => JSON.parse(JSON.stringify(o));
+const TONES = [['amber','Amber'],['blue','Blue'],['teal','Teal'],['violet','Violet'],['coral','Coral'],['slate','Slate']];
+const TONE_VAR = {amber:'--audio', blue:'--video', teal:'--net', violet:'--light', coral:'--coral', slate:'--soft'};
+const GROUP_COLORS = [['audio','Amber'],['coral','Coral'],['video','Blue'],['net','Teal'],['soft','Slate'],['light','Violet']];
+const KINDS = [['audio','Audio (amber)'],['video','Video (blue)'],['net','Network (teal)'],['light','Lighting (violet)']];
+
+function makeDefaultDoc(){
+  const d = clone({groups:DEFAULT_GROUPS, zones:DEFAULT_ZONES, nodes:DEFAULT_NODES, edges:DEFAULT_EDGES, symptoms:DEFAULT_SYMPTOMS});
+  d.zones.forEach(z => { z.tone = z.id === 'stage' ? 'amber' : z.id === 'foh' ? 'blue' : z.id === 'desk' ? 'teal' : 'slate'; });
+  d.nodes.forEach(n => { const z = zoneContaining(d.zones, n.x + n.w / 2, n.y + n.h / 2); n.zone = z ? z.id : null; });
+  return d;
+}
+let doc = makeDefaultDoc();
+let layouts = [], activeLayout = 'default';
+const state = {
+  locks:new Set(), hidden:new Set(), view:{x:0, y:0, k:1}, hasView:false,
+  sel:null, tab:'details', checks:new Set(), diagTarget:null, editing:false, snap:false,
+  tool:'move', multi:new Set(), viewOnly:false, shared:false
+};
+let nodeEls = {}, zoneEls = {};
+
+const nodeById = id => doc.nodes.find(n => n.id === id);
+const groupById = id => doc.groups.find(g => g.id === id);
+const zoneById = id => doc.zones.find(z => z.id === id);
+const selNode = () => state.sel && state.sel.type === 'node' ? nodeById(state.sel.id) : null;
+const selZone = () => state.sel && state.sel.type === 'zone' ? zoneById(state.sel.id) : null;
+
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function snapVal(v){ return state.snap ? Math.round(v / 10) * 10 : Math.round(v); }
+function groupVisible(gid){ return state.editing || !state.hidden.has(gid); }
+function zoneContaining(zones, x, y){
+  for(let i = zones.length - 1; i >= 0; i--){
+    const z = zones[i];
+    if(x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) return z;
+  }
+  return null;
+}
+function zoneAtPoint(x, y){ return zoneContaining(doc.zones, x, y); }
+function zoneOf(n){ return n.zone ? doc.zones.find(z => z.id === n.zone) || null : null; }
+function spotOf(n){ const z = zoneOf(n); return z ? z.name : 'Off the plan'; }
+function isNodeLocked(n){ return state.locks.has(n.id) || !!(n.zone && state.locks.has('zone:' + n.zone)); }
+const selectedIds = () => state.multi.size > 1 ? [...state.multi] : (selNode() ? [state.sel.id] : []);
+
+/* =========================================================
+   UNDO / REDO
+   ========================================================= */
+const history = {past:[], future:[], limit:80};
+let pendingSnap = null, saveTimer = 0;
+
+function snapshot(){ return JSON.stringify({doc, locks:[...state.locks]}); }
+function updateHistoryButtons(){
+  const u = $('undoBtn'), r = $('redoBtn');
+  if(u) u.disabled = !history.past.length;
+  if(r) r.disabled = !history.future.length;
+}
+function pushUndo(snap){
+  history.past.push(snap || snapshot());
+  if(history.past.length > history.limit) history.past.shift();
+  history.future = [];
+  pendingSnap = null;
+  updateHistoryButtons();
+}
+function commit(){ pendingSnap = null; pushUndo(snapshot()); }
+function fieldChanged(discrete){
+  if(pendingSnap){ pushUndo(pendingSnap); pendingSnap = null; }
+  else if(discrete) pushUndo(snapshot());
+}
+function restoreSnap(s){
+  const o = JSON.parse(s);
+  doc = o.doc; state.locks = new Set(o.locks || []);
+  pendingSnap = null;
+  if(state.sel){
+    const exists = state.sel.type === 'node' ? !!nodeById(state.sel.id) : !!zoneById(state.sel.id);
+    if(!exists) state.sel = null;
+  }
+  if(state.multi.size){
+    state.multi = new Set([...state.multi].filter(id => nodeById(id)));
+    if(state.multi.size < 2) state.multi.clear();
+  }
+  renderAll();
+  updateHistoryButtons();
+  save(true);
+}
+function undo(){
+  if(state.viewOnly || state.shared || !history.past.length) return;
+  cancelAnim();
+  history.future.push(snapshot());
+  restoreSnap(history.past.pop());
+  showToast('Undo');
+}
+function redo(){
+  if(state.viewOnly || state.shared || !history.future.length) return;
+  cancelAnim();
+  history.past.push(snapshot());
+  restoreSnap(history.future.pop());
+  showToast('Redo');
+}
+
+/* =========================================================
+   DOC VALIDATION (load + import) + SAVE
+   ========================================================= */
+function normalizeDoc(d){
+  const out = {groups:[], zones:[], nodes:[], edges:[], symptoms: Array.isArray(d && d.symptoms) ? clone(d.symptoms) : clone(DEFAULT_SYMPTOMS)};
+  (Array.isArray(d && d.groups) ? d.groups : []).forEach(g => {
+    if(!g || !g.id) return;
+    const id = String(g.id);
+    if(out.groups.some(x => x.id === id)) return;
+    out.groups.push({id, name:String(g.name || 'Group'), color:GROUP_COLORS.some(c => c[0] === g.color) ? g.color : 'audio'});
+  });
+  if(!out.groups.length) out.groups = clone(DEFAULT_GROUPS);
+  const ensureUngrouped = () => {
+    if(!out.groups.some(g => g.id === 'ungrouped')) out.groups.push({id:'ungrouped', name:'Ungrouped', color:'soft'});
+  };
+  const usedZoneIds = new Set();
+  (Array.isArray(d && d.zones) ? d.zones : []).forEach((z, i) => {
+    if(!z) return;
+    let id = String(z.id || ('zone' + i));
+    while(usedZoneIds.has(id)) id += '-' + i;
+    usedZoneIds.add(id);
+    out.zones.push({id, name:String(z.name || 'Location'), note:String(z.note || ''), mark:String(z.mark || ''),
+      tone: TONES.some(t => t[0] === z.tone) ? z.tone : 'slate',
+      x: Number.isFinite(+z.x) ? +z.x : 120, y: Number.isFinite(+z.y) ? +z.y : 120,
+      w: clamp(Number.isFinite(+z.w) ? +z.w : 420, 120, 8000), h: clamp(Number.isFinite(+z.h) ? +z.h : 220, 80, 6000)});
+  });
+  const usedIds = new Set();
+  (Array.isArray(d && d.nodes) ? d.nodes : []).forEach((n, i) => {
+    if(!n) return;
+    let id = String(n.id || ('device-' + i));
+    while(usedIds.has(id)) id += '-' + i;
+    usedIds.add(id);
+    let group = String(n.group || 'ungrouped');
+    if(!out.groups.some(g => g.id === group)){ ensureUngrouped(); group = 'ungrouped'; }
+    const facts = Array.isArray(n.facts)
+      ? n.facts.filter(Array.isArray).map(f => [String(f[0] == null ? '' : f[0]), String(f[1] == null ? '' : f[1])])
+      : [];
+    const diag = Array.isArray(n.diag)
+      ? n.diag.filter(s => s && typeof s === 'object').map(s => ({title:String(s.title || 'Checks'), steps:Array.isArray(s.steps) ? s.steps.map(String) : []}))
+      : [];
+    const node = {id, name:String(n.name || 'Device'), role:String(n.role || 'DEVICE'), group,
+      kind: ['audio','video','net','light'].includes(n.kind) ? n.kind : 'audio',
+      x: Number.isFinite(+n.x) ? +n.x : 100, y: Number.isFinite(+n.y) ? +n.y : 100,
+      w: clamp(Number.isFinite(+n.w) ? +n.w : 168, 104, 1600), h: clamp(Number.isFinite(+n.h) ? +n.h : 60, 48, 900),
+      sub:String(n.sub || ''), what:String(n.what || ''), facts, diag, hub: !!n.hub};
+    if(n.zone === undefined){
+      const zc = zoneContaining(out.zones, node.x + node.w / 2, node.y + node.h / 2);
+      node.zone = zc ? zc.id : null;
+    } else {
+      node.zone = (typeof n.zone === 'string' && out.zones.some(z => z.id === n.zone)) ? n.zone : null;
+    }
+    if(n.io && typeof n.io === 'object'){
+      const clean = arr => Array.isArray(arr) ? arr.filter(Boolean).map(r => {
+        const row = {port:String(r.port || ''), name:String(r.name || ''), note:String(r.note || '')};
+        if(r.tag) row.tag = String(r.tag);
+        return row;
+      }) : [];
+      node.io = {inputs:clean(n.io.inputs), outputs:clean(n.io.outputs)};
+    }
+    out.nodes.push(node);
+  });
+  (Array.isArray(d && d.edges) ? d.edges : []).forEach(e => {
+    if(!e) return;
+    if(!out.nodes.some(n => n.id === e.from) || !out.nodes.some(n => n.id === e.to)) return;
+    const edge = {from:String(e.from), to:String(e.to), label:String(e.label || 'Link'), a:String(e.a || ''), b:String(e.b || ''),
+      kind: ['audio','video','net','light'].includes(e.kind) ? e.kind : 'audio'};
+    if(e.bidir) edge.bidir = true;
+    if(e.dashed) edge.dashed = true;
+    if(e.route && (e.route.a || e.route.b)) edge.route = {a:e.route.a || 'right', b:e.route.b || 'left'};
+    if(Number.isFinite(+e.bow)) edge.bow = +e.bow;
+    out.edges.push(edge);
+  });
+  return out;
+}
+
+function validLockKey(k){
+  if(String(k).startsWith('zone:')) return !!zoneById(String(k).slice(5));
+  return !!nodeById(k);
+}
+
+function readLayouts(arr){
+  const out = [];
+  (Array.isArray(arr) ? arr : []).forEach((l, i) => {
+    if(!l || !l.doc) return;
+    let id = String(l.id || ('layout-' + i));
+    while(out.some(x => x.id === id)) id += '-' + i;
+    out.push({id, name:String(l.name || 'Layout'), doc: normalizeDoc(l.doc), locks: Array.isArray(l.locks) ? l.locks.map(String) : []});
+  });
+  return out;
+}
+function initLayouts(){
+  if(!layouts.length){
+    layouts = [{id:'default', name:'Default', doc: clone(doc), locks: [...state.locks]}];
+    activeLayout = 'default';
+  }
+  if(!layouts.some(l => l.id === activeLayout)) activeLayout = layouts[0].id;
+}
+function loadSaved(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return;
+    const s = JSON.parse(raw);
+    if((s.v === 2 || s.v === 3) && s.doc){
+      doc = normalizeDoc(s.doc);
+      state.locks = new Set(Array.isArray(s.locks) ? s.locks.filter(validLockKey) : []);
+      state.hidden = new Set(Array.isArray(s.hidden) ? s.hidden.filter(id => groupById(id)) : []);
+      state.snap = !!s.snap;
+      state.viewOnly = !!s.viewOnly;
+      if(Array.isArray(s.layouts)) layouts = readLayouts(s.layouts);
+      if(layouts.length) activeLayout = (s.activeLayout && layouts.some(l => l.id === s.activeLayout)) ? s.activeLayout : layouts[0].id;
+    } else if(s.pos){
+      for(const n of doc.nodes){
+        const p = s.pos[n.id];
+        if(p && Number.isFinite(p.x) && Number.isFinite(p.y)){ n.x = p.x; n.y = p.y; }
+      }
+      if(Array.isArray(s.locks)) s.locks.forEach(id => nodeById(id) && state.locks.add(id));
+      if(Array.isArray(s.hidden)) state.hidden = new Set(s.hidden.filter(id => groupById(id)));
+    }
+    if(s.view && Number.isFinite(s.view.x) && Number.isFinite(s.view.y) && Number.isFinite(s.view.k)){
+      const across = Number.isFinite(s.vw) ? Math.abs(s.vw - window.innerWidth) <= 250 : true;
+      if(across){
+        state.view = {x:s.view.x, y:s.view.y, k:clamp(s.view.k, 0.25, 2.2)};
+        state.hasView = true;
+      }
+    }
+  }catch(err){ /* run with defaults if storage is not usable */ }
+}
+function save(now){
+  if(state.shared) return;
+  clearTimeout(saveTimer);
+  const write = () => {
+    if(state.shared) return;
+    const al = layouts.find(l => l.id === activeLayout);
+    if(al){ al.doc = clone(doc); al.locks = [...state.locks]; }
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        v:3, vw:window.innerWidth, doc, locks:[...state.locks], hidden:[...state.hidden], view:state.view, snap:state.snap,
+        layouts, activeLayout, viewOnly:state.viewOnly
+      }));
+    }catch(err){}
+  };
+  if(now) write(); else saveTimer = setTimeout(write, 160);
+}
+
+/* =========================================================
+   ICONS
+   ========================================================= */
+const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const UNLOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>';
+const CLOSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+/* =========================================================
+   RENDER: ZONES, NODES, SIDEBAR
+   ========================================================= */
+function renderZones(){
+  zoneEls = {};
+  const wrap = $('zones');
+  wrap.innerHTML = doc.zones.map(z => {
+    const locked = state.locks.has('zone:' + z.id);
+    const sel = state.sel && state.sel.type === 'zone' && state.sel.id === z.id;
+    return `<div class="zone${locked ? ' locked' : ''}${sel ? ' selected' : ''}" data-zone="${esc(z.id)}" data-tone="${esc(z.tone || 'slate')}"
+      style="left:${z.x}px;top:${z.y}px;width:${z.w}px;height:${z.h}px">
+      <div class="zone-head"><span class="zone-name">${esc(z.name)}</span><span class="zone-note">${esc(z.note)}</span></div>
+      <span class="zone-mark">${esc(z.mark)}</span>
+      ${locked ? `<span class="zone-lock" aria-hidden="true">${LOCK_SVG}</span>` : ''}
+      <span class="zone-handle" title="Drag to resize"></span>
+    </div>`;
+  }).join('');
+  wrap.querySelectorAll('.zone').forEach(el => zoneEls[el.dataset.zone] = el);
+}
+function updateZoneHeader(z){
+  $('inspKicker').innerHTML = `<i style="--c:var(${TONE_VAR[z.tone] || '--soft'})"></i><span>Location · ${esc((TONES.find(t => t[0] === z.tone) || TONES[5])[1])}</span>`;
+  $('inspName').textContent = z.name || 'Location';
+  $('inspSub').textContent = z.note || '';
+}
+
+function renderNodes(){
+  nodeEls = {};
+  const wrap = $('nodes');
+  wrap.innerHTML = doc.nodes.map(n => {
+    const locked = isNodeLocked(n);
+    return `<div class="node k-${n.kind}${n.hub ? ' hub' : ''}${locked ? ' locked' : ''}" role="button" tabindex="0"
+      data-node="${esc(n.id)}" aria-label="${esc(n.name)} — ${esc(n.role)}" aria-pressed="false"
+      style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
+      <span class="node-role">${esc(n.role)}</span>
+      <span class="node-name">${esc(n.name)}</span>
+      <span class="node-sub">${esc(n.sub)}</span>
+      <span class="lock-badge" aria-hidden="true">${LOCK_SVG}</span>
+      <span class="node-resize" title="Drag to resize"></span>
+    </div>`;
+  }).join('');
+  wrap.querySelectorAll('.node').forEach(el => nodeEls[el.dataset.node] = el);
+}
+
+function renderSidebar(){
+  const gl = $('groupList');
+  if(state.editing){
+    gl.innerHTML = doc.groups.map((g, i) => {
+      const colorOpts = GROUP_COLORS.map(([v, l]) => `<option value="${v}" ${g.color === v ? 'selected' : ''}>${l}</option>`).join('');
+      return `<div class="group-row edit" data-group-row="${esc(g.id)}">
+        <input class="grp-name-input" data-group-name="${esc(g.id)}" value="${esc(g.name)}" aria-label="Group name" spellcheck="false">
+        <select class="grp-color" data-group-color="${esc(g.id)}" title="Group colour" aria-label="Colour for ${esc(g.name)}">${colorOpts}</select>
+        <span class="grp-btns">
+          <button type="button" class="iconbtn" data-group-up="${esc(g.id)}" title="Move up" aria-label="Move ${esc(g.name)} up" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="iconbtn" data-group-down="${esc(g.id)}" title="Move down" aria-label="Move ${esc(g.name)} down" ${i === doc.groups.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" class="iconbtn" data-group-del="${esc(g.id)}" title="${g.id === 'ungrouped' ? 'Ungrouped cannot be deleted' : 'Delete group'}" aria-label="Delete ${esc(g.name)}" ${g.id === 'ungrouped' ? 'disabled' : ''}>×</button>
+        </span>
+      </div>`;
+    }).join('');
+  } else {
+    gl.innerHTML = doc.groups.map(g => {
+      const count = doc.nodes.filter(n => n.group === g.id).length;
+      return `<label class="group-row">
+        <input type="checkbox" data-group="${esc(g.id)}" ${state.hidden.has(g.id) ? '' : 'checked'}>
+        <span class="grp-dot" style="--g:var(--${g.color})"></span>
+        <span class="grp-name">${esc(g.name)}</span>
+        <span class="grp-count">${count}</span>
+        <span class="grp-sw" style="--g:var(--${g.color})" aria-hidden="true"></span>
+      </label>`;
+    }).join('');
+  }
+  $('addGroup').hidden = !state.editing;
+  $('problemList').innerHTML = doc.symptoms.map((s, i) =>
+    `<button class="problem-row" type="button" data-sym="${i}"><span>${esc(s.label)}</span><span class="chev" aria-hidden="true">›</span></button>`).join('');
+  updateCounts();
+}
+function updateCounts(){
+  $('mapCount').textContent = `${doc.nodes.length} devices · ${doc.edges.length} links`;
+}
+
+function applyVisibility(){
+  let visible = 0;
+  for(const n of doc.nodes){
+    const show = groupVisible(n.group);
+    const el = nodeEls[n.id];
+    if(el) el.style.display = show ? '' : 'none';
+    if(show) visible++;
+  }
+  document.querySelectorAll('#groupList input[type="checkbox"][data-group]').forEach(cb => {
+    cb.checked = !state.hidden.has(cb.dataset.group);
+  });
+  $('emptyNote').hidden = visible > 0;
+  const sn = selNode();
+  if(sn && !groupVisible(sn.group)) deselect();
+  if(state.multi.size && [...state.multi].some(id => { const m = nodeById(id); return !m || !groupVisible(m.group); })) deselect();
+}
+
+function renderAll(){
+  renderZones();
+  renderNodes();
+  renderSidebar();
+  applyVisibility();
+  highlightSelection();
+  drawWires();
+  updateHistoryButtons();
+  if(state.multi.size > 1 || selNode() || selZone()) renderInspector();
+  else { inspector.hidden = true; canvas.classList.remove('has-sel'); }
+}
+/* =========================================================
+   VIEW (pan + zoom)
+   ========================================================= */
+let animId = 0;
+function cancelAnim(){ if(animId){ cancelAnimationFrame(animId); animId = 0; } }
+function applyView(){
+  const v = state.view;
+  world.style.transform = `translate(${v.x}px, ${v.y}px) scale(${v.k})`;
+  $('zoomLabel').textContent = Math.round(v.k * 100) + '%';
+  canvas.classList.toggle('zoom-close', v.k >= 0.88);
+  save();
+}
+function zoomAt(cx, cy, factor){
+  const v = state.view;
+  const k2 = clamp(v.k * factor, 0.25, 2.2);
+  const wx = (cx - v.x) / v.k, wy = (cy - v.y) / v.k;
+  v.k = k2; v.x = cx - wx * k2; v.y = cy - wy * k2;
+  applyView();
+}
+function zoomCentre(factor){
+  cancelAnim();
+  const r = canvas.getBoundingClientRect();
+  zoomAt(r.width / 2, r.height / 2, factor);
+}
+function animateTo(target, ms){
+  ms = ms || 320;
+  if(REDUCED){ cancelAnim(); Object.assign(state.view, target); applyView(); return; }
+  cancelAnim();
+  const s = {...state.view}, t0 = performance.now();
+  const step = now => {
+    const p = clamp((now - t0) / ms, 0, 1), e = 1 - Math.pow(1 - p, 3);
+    state.view.k = s.k + (target.k - s.k) * e;
+    state.view.x = s.x + (target.x - s.x) * e;
+    state.view.y = s.y + (target.y - s.y) * e;
+    applyView();
+    if(p < 1) animId = requestAnimationFrame(step); else { animId = 0; save(); }
+  };
+  animId = requestAnimationFrame(step);
+}
+function fitView(animate){
+  const r = canvas.getBoundingClientRect();
+  const padX = 26, padTop = 20, padBottom = 48;
+  const availW = Math.max(120, r.width - padX * 2);
+  const availH = Math.max(120, r.height - padTop - padBottom);
+  const k = clamp(Math.min(availW / MAP_BOUNDS.w, availH / MAP_BOUNDS.h), 0.25, 1.05);
+  const target = {
+    k,
+    x: (r.width - MAP_BOUNDS.w * k) / 2 - MAP_BOUNDS.x * k,
+    y: padTop + (availH - MAP_BOUNDS.h * k) / 2 - MAP_BOUNDS.y * k
+  };
+  if(animate) animateTo(target); else { cancelAnim(); Object.assign(state.view, target); applyView(); }
+}
+function focusNode(n){
+  const r = canvas.getBoundingClientRect();
+  const wide = window.innerWidth > 900;
+  const cx = wide ? Math.max(170, (r.width - 404) / 2) : r.width / 2;
+  const cy = wide ? r.height / 2 : Math.max(120, r.height * 0.24);
+  const kk = clamp(Math.max(state.view.k, 0.78), 0.25, 1.05);
+  animateTo({k:kk, x:cx - (n.x + n.w / 2) * kk, y:cy - (n.y + n.h / 2) * kk});
+}
+
+/* =========================================================
+   WIRES
+   ========================================================= */
+function rectOf(id){
+  const n = nodeById(id);
+  return {x:n.x, y:n.y, w:n.w, h:n.h, cx:n.x + n.w / 2, cy:n.y + n.h / 2};
+}
+function anchorOn(r, side, other){
+  if(side === 'left' || side === 'right'){
+    const x = side === 'left' ? r.x : r.x + r.w;
+    const slope = (other.cy - r.cy) / Math.max(1, Math.abs(other.cx - r.cx));
+    return {x, y: clamp(r.cy + slope * (r.w / 2), r.y + 9, r.y + r.h - 9), side};
+  }
+  const y = side === 'top' ? r.y : r.y + r.h;
+  const slope = (other.cx - r.cx) / Math.max(1, Math.abs(other.cy - r.cy));
+  return {x: clamp(r.cx + slope * (r.h / 2), r.x + 10, r.x + r.w - 10), y, side};
+}
+function autoSides(a, b){
+  const dx = b.cx - a.cx, dy = b.cy - a.cy;
+  const wx = Math.abs(dx) / ((a.w + b.w) / 2), wy = Math.abs(dy) / ((a.h + b.h) / 2);
+  if(wx >= wy) return [dx >= 0 ? 'right' : 'left', dx >= 0 ? 'left' : 'right'];
+  return [dy >= 0 ? 'bottom' : 'top', dy >= 0 ? 'top' : 'bottom'];
+}
+function controlFor(anchor, dist, bow){
+  const c = bow ? Math.abs(bow) : clamp(dist * 0.32, 34, 160);
+  switch(anchor.side){
+    case 'left': return {x: anchor.x - c, y: anchor.y};
+    case 'right': return {x: anchor.x + c, y: anchor.y};
+    case 'top': return {x: anchor.x, y: anchor.y - c};
+    default: return {x: anchor.x, y: anchor.y + c};
+  }
+}
+function pointOn(p0, c1, c2, p3, t){
+  const u = 1 - t, a = u*u*u, b = 3*u*u*t, c = 3*u*t*t, d = t*t*t;
+  return {x: a*p0.x + b*c1.x + c*c2.x + d*p3.x, y: a*p0.y + b*c1.y + c*c2.y + d*p3.y};
+}
+function edgeGeometry(e, i, pairGroups){
+  let A = rectOf(e.from), B = rectOf(e.to);
+  const key = [e.from, e.to].sort().join('|');
+  const grp = pairGroups[key];
+  if(grp && grp.length > 1){
+    const idx = grp.indexOf(i), off = (idx - (grp.length - 1) / 2) * 24;
+    const dx = B.cx - A.cx, dy = B.cy - A.cy, len = Math.hypot(dx, dy) || 1;
+    const px = -dy / len, py = dx / len;
+    A = {...A, cx:A.cx + px*off, cy:A.cy + py*off};
+    B = {...B, cx:B.cx + px*off, cy:B.cy + py*off};
+  }
+  let sa, sb;
+  if(e.route){ sa = e.route.a; sb = e.route.b; }
+  else { [sa, sb] = autoSides(A, B); }
+  const p0 = anchorOn(A, sa, B), p3 = anchorOn(B, sb, A);
+  const dist = Math.hypot(p3.x - p0.x, p3.y - p0.y);
+  const c1 = controlFor(p0, dist, e.bow), c2 = controlFor(p3, dist, e.bow);
+  return {p0, c1, c2, p3,
+    d: `M${p0.x.toFixed(1)} ${p0.y.toFixed(1)} C${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${p3.x.toFixed(1)} ${p3.y.toFixed(1)}`};
+}
+function drawWires(){
+  const svg = document.getElementById('wires');
+  if(!svg) return;
+  const selSet = new Set(selectedIds());
+  const pairGroups = {};
+  doc.edges.forEach((e, i) => {
+    const key = [e.from, e.to].sort().join('|');
+    (pairGroups[key] = pairGroups[key] || []).push(i);
+  });
+  const entries = [];
+  doc.edges.forEach((e, i) => {
+    const A = nodeById(e.from), B = nodeById(e.to);
+    if(!A || !B) return;
+    if(!groupVisible(A.group) || !groupVisible(B.group)) return;
+    const on = selSet.size > 0 && (selSet.has(e.from) || selSet.has(e.to));
+    entries.push({e, i, on, g:edgeGeometry(e, i, pairGroups)});
+  });
+  const placed = [];
+  const rects = doc.nodes.filter(n => groupVisible(n.group)).map(n => ({x:n.x - 5, y:n.y - 5, w:n.w + 10, h:n.h + 10}));
+  const labelInfo = new Map();
+  const order = entries.slice().sort((a, b) => (b.on ? 1 : 0) - (a.on ? 1 : 0));
+  for(const en of order){
+    const text = en.e.label || '';
+    const w = text.length * 6.6 + 10, h = 16;
+    let best = null;
+    const g = 5;
+    for(const t of [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78, 0.15, 0.85, 0.1, 0.9]){
+      const pt = pointOn(en.g.p0, en.g.c1, en.g.c2, en.g.p3, t);
+      const box = {x:pt.x - w/2, y:pt.y - h/2, w, h};
+      const hit = rects.some(r => box.x < r.x + r.w && box.x + box.w > r.x && box.y < r.y + r.h && box.y + box.h > r.y)
+               || placed.some(r => box.x < r.x + r.w + g && box.x + box.w > r.x - g && box.y < r.y + r.h + g && box.y + box.h > r.y - g);
+      if(!hit){ best = {pt, box}; break; }
+      if(!best) best = {pt, box};
+    }
+    placed.push(best.box);
+    labelInfo.set(en.i, best);
+  }
+  const markers = ['audio','video','net','light'].map(k =>
+    `<marker id="arw-${k}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.6 L8.6 5 L1.5 8.4 Z" style="fill:var(--${k})"/></marker>`).join('');
+  const parts = [`<defs>${markers}</defs>`];
+  for(const en of entries){
+    const e = en.e, g = en.g, li = labelInfo.get(en.i);
+    const cls = `edge k-${e.kind}${en.on ? ' on' : ''}${e.bidir ? ' bidir' : ''}${e.dashed ? ' dashed' : ''}`;
+    const mEnd = ` marker-end="url(#arw-${e.kind})"`;
+    const mStart = e.bidir ? ` marker-start="url(#arw-${e.kind})"` : '';
+    parts.push(`<g class="${cls}"><path d="${g.d}"${mEnd}${mStart}/><text class="wlabel" x="${li.pt.x.toFixed(1)}" y="${li.pt.y.toFixed(1)}">${esc(e.label)}</text></g>`);
+  }
+  svg.innerHTML = parts.join('');
+}
+
+/* =========================================================
+   SELECTION
+   ========================================================= */
+function highlightSelection(){
+  const sids = new Set(selectedIds());
+  const zid = !state.multi.size && selZone() ? state.sel.id : null;
+  Object.entries(nodeEls).forEach(([nid, el]) => {
+    const on = sids.has(nid);
+    el.classList.toggle('selected', on);
+    el.setAttribute('aria-pressed', String(on));
+  });
+  Object.entries(zoneEls).forEach(([kid, el]) => el.classList.toggle('selected', kid === zid));
+  canvas.classList.toggle('has-sel', sids.size > 0 || !!zid);
+}
+function selectNode(id, opts){
+  opts = opts || {};
+  const n = nodeById(id); if(!n) return;
+  const same = state.sel && state.sel.type === 'node' && state.sel.id === id;
+  if(same && !opts.tab && !opts.section && !opts.focus && !opts.focusPanel) return;
+  pendingSnap = null;
+  state.multi.clear();
+  state.sel = {type:'node', id};
+  if(opts.tab) state.tab = opts.tab;
+  else if(!same || (state.editing && state.tab === 'details')) state.tab = state.editing ? 'edit' : 'details';
+  highlightSelection();
+  drawWires();
+  renderInspector(opts.section || null);
+  if(opts.focus) focusNode(n);
+  if(opts.focusPanel){
+    const active = inspTabs.querySelector('[aria-selected="true"]');
+    if(active) active.focus({preventScroll:true});
+  }
+}
+function selectZone(id, opts){
+  opts = opts || {};
+  const z = zoneById(id); if(!z) return;
+  const same = state.sel && state.sel.type === 'zone' && state.sel.id === id;
+  pendingSnap = null;
+  state.multi.clear();
+  state.sel = {type:'zone', id};
+  highlightSelection();
+  drawWires();
+  if(!same) renderInspector();
+  if(opts.focusPanel){
+    const inp = inspBody.querySelector('[data-zf="name"]');
+    if(inp){ inp.focus({preventScroll:true}); inp.select(); }
+  }
+}
+function selectNodes(ids){
+  const uniq = [...new Set(ids)].filter(id => nodeById(id));
+  if(!uniq.length){ deselect(); return; }
+  if(uniq.length === 1){ selectNode(uniq[0], state.editing ? {tab:'edit'} : undefined); return; }
+  pendingSnap = null;
+  state.sel = null;
+  state.tab = 'details';
+  state.multi = new Set(uniq);
+  highlightSelection();
+  drawWires();
+  renderInspector();
+}
+function toggleNodeInSelection(id){
+  if(!nodeById(id)) return;
+  const cur = new Set(selectedIds());
+  if(cur.has(id)) cur.delete(id); else cur.add(id);
+  selectNodes([...cur]);
+}
+function deselect(){
+  if(!state.sel && !state.multi.size) return;
+  pendingSnap = null;
+  state.sel = null;
+  state.multi.clear();
+  state.tab = 'details';
+  highlightSelection();
+  inspector.hidden = true;
+  drawWires();
+}
+function setGroupVisible(gid, visible){
+  if(visible) state.hidden.delete(gid); else state.hidden.add(gid);
+  applyVisibility();
+  drawWires();
+  save();
+}
+
+/* =========================================================
+   IO + TABS
+   ========================================================= */
+function getIO(n){
+  if(n.io) return {inputs:n.io.inputs || [], outputs:n.io.outputs || []};
+  const ins = [], outs = [];
+  for(const e of doc.edges){
+    const A = nodeById(e.from), B = nodeById(e.to);
+    if(!A || !B) continue;
+    const addIn = (port, name, note) => { if(!ins.some(r => r.port === port && r.name === name)) ins.push({port, name, note:note || null}); };
+    const addOut = (port, name, note) => { if(!outs.some(r => r.port === port && r.name === name)) outs.push({port, name, note:note || null}); };
+    if(e.to === n.id){ const port = e.b || e.label; addIn(port, A.name, e.label !== port ? e.label : null); }
+    if(e.from === n.id){ const port = e.a || e.label; addOut(port, B.name, e.label !== port ? e.label : null); }
+    if(e.bidir){
+      if(e.from === n.id) addIn(e.a || e.label, B.name, 'Two-way link');
+      if(e.to === n.id) addOut(e.b || e.label, A.name, 'Two-way link');
+    }
+  }
+  return (ins.length || outs.length) ? {inputs:ins, outputs:outs} : null;
+}
+function tabDefs(n){
+  const tabs = [];
+  if(state.editing) tabs.push({id:'edit', label:'Edit'});
+  tabs.push({id:'details', label:'Details'});
+  if(getIO(n)) tabs.push({id:'io', label:'Inputs & outputs'});
+  if(n.diag && n.diag.length) tabs.push({id:'diag', label:'Diagnostics', count:n.diag.length});
+  return tabs;
+}
+/* =========================================================
+   INSPECTOR: HEAD, ZONE FORM, EDIT FORM, VIEW TABS
+   ========================================================= */
+function setLockButton(locked, isZone, byArea){
+  const lockBtn = $('lockBtn');
+  lockBtn.hidden = state.viewOnly || state.shared;
+  const on = locked || !!byArea;
+  lockBtn.className = 'tool-btn' + (on ? ' on' : '');
+  lockBtn.innerHTML = `${on ? LOCK_SVG : UNLOCK_SVG}<span>${locked ? 'Unlock' : byArea ? 'Location locked' : 'Lock'}</span>`;
+  lockBtn.title = locked
+    ? `Unlock this ${isZone ? 'location' : 'device'} so it can move`
+    : byArea
+      ? 'This device is frozen because its location is locked. Unlock the location to move it.'
+      : `Lock this ${isZone ? 'location' : 'device'} in place`;
+  lockBtn.setAttribute('aria-pressed', String(on));
+}
+function updateKickerFor(n){
+  const g = groupById(n.group);
+  $('inspKicker').innerHTML = `<i style="--c:var(--${n.kind})"></i><span>${esc(g ? g.name : 'Group')} · ${esc(KIND_LABEL[n.kind] || n.kind)}</span>`;
+}
+function renderInspectorHead(n){
+  updateKickerFor(n);
+  $('inspName').textContent = n.name;
+  $('inspSub').textContent = n.sub;
+  setLockButton(state.locks.has(n.id), false, !state.locks.has(n.id) && !!(n.zone && state.locks.has('zone:' + n.zone)));
+  $('inspClose').innerHTML = CLOSE_SVG;
+  inspTabs.hidden = false;
+  const tabs = tabDefs(n);
+  if(!tabs.some(t => t.id === state.tab)) state.tab = 'details';
+  inspTabs.innerHTML = tabs.map(t =>
+    `<button class="insp-tab" role="tab" type="button" id="tab-${t.id}" data-tab="${t.id}" aria-controls="inspBody" aria-selected="${t.id === state.tab}">${esc(t.label)}${t.count ? `<span class="tab-count">${t.count}</span>` : ''}</button>`).join('');
+  const active = inspTabs.querySelector('[aria-selected="true"]');
+  inspBody.setAttribute('aria-labelledby', active ? active.id : '');
+}
+
+function renderZoneInspector(z){
+  updateZoneHeader(z);
+  setLockButton(state.locks.has('zone:' + z.id), true);
+  $('inspClose').innerHTML = CLOSE_SVG;
+  inspTabs.hidden = true;
+  inspTabs.innerHTML = '';
+  inspBody.removeAttribute('aria-labelledby');
+  renderZoneBody(z);
+}
+function renderZoneBody(z){
+  const toneOpts = TONES.map(([v, l]) => `<option value="${v}" ${z.tone === v ? 'selected' : ''}>${l}</option>`).join('');
+  const members = doc.nodes.filter(n => n.zone === z.id);
+  const devList = members.length
+    ? members.map(n => `<div class="zone-dev-row"><button type="button" class="zone-dev" data-zone-dev="${esc(n.id)}">${esc(n.name)}</button><button type="button" class="xbtn" data-zone-detach="${esc(n.id)}" title="Remove from this location" aria-label="Remove ${esc(n.name)} from ${esc(z.name)}">×</button></div>`).join('')
+    : '<p class="edit-hint">No devices here yet. Drag a device into the area to add it.</p>';
+  inspBody.innerHTML = `
+    <p class="edit-hint">Drag this location on the map to move it and its devices. Drag its corner square to resize it. A device stays here until you remove it.</p>
+    <div class="edit-sec">
+      <label class="field"><span>Name</span><input data-zf="name" value="${esc(z.name)}" spellcheck="false"></label>
+      <label class="field"><span>Small note</span><input data-zf="note" value="${esc(z.note)}"></label>
+      <div class="field-2">
+        <label class="field"><span>Right mark</span><input data-zf="mark" value="${esc(z.mark)}"></label>
+        <label class="field"><span>Colour</span><select data-zf="tone">${toneOpts}</select></label>
+      </div>
+      <div class="field-2">
+        <label class="field"><span>Width (px)</span><input type="number" min="120" max="8000" data-zf="w" value="${Math.round(z.w)}"></label>
+        <label class="field"><span>Height (px)</span><input type="number" min="80" max="6000" data-zf="h" value="${Math.round(z.h)}"></label>
+      </div>
+      <div class="field-2">
+        <label class="field"><span>Left (X)</span><input type="number" data-zf="x" value="${Math.round(z.x)}"></label>
+        <label class="field"><span>Top (Y)</span><input type="number" data-zf="y" value="${Math.round(z.y)}"></label>
+      </div>
+    </div>
+    <h4 class="edit-h">Devices here <span>${members.length}</span></h4>
+    <div class="zone-dev-list">${devList}</div>
+    <div class="actions-row">
+      <button type="button" class="mini-btn" data-zact="dup">Duplicate location</button>
+      <button type="button" class="mini-btn danger" data-zact="del">Delete location</button>
+    </div>
+    <p class="actions-note">Deleting a location keeps its devices where they are. Lock the location with the Lock button to freeze it and its devices.</p>`;
+  inspBody.scrollTop = 0;
+}
+
+function ioRow(r){
+  const tag = r.tag ? `<span class="tag ${esc(r.tag.toLowerCase())}">${esc(r.tag)}</span>` : '';
+  return `<li class="io-row"><span class="io-port">${esc(r.port || '—')}</span>
+    <div class="io-info"><div class="io-title"><strong>${esc(r.name)}</strong>${tag}</div>${r.note ? `<span class="io-note">${esc(r.note)}</span>` : ''}</div></li>`;
+}
+function ioEditRows(dir, rows){
+  return (rows || []).map((r, i) => `
+    <div class="io-edit-row">
+      <input data-io-dir="${dir}" data-io-i="${i}" data-io-f="port" value="${esc(r.port || '')}" placeholder="Port" aria-label="Port">
+      <input data-io-dir="${dir}" data-io-i="${i}" data-io-f="name" value="${esc(r.name || '')}" placeholder="What plugs in" aria-label="Name">
+      <input data-io-dir="${dir}" data-io-i="${i}" data-io-f="tag" value="${esc(r.tag || '')}" placeholder="Tag" aria-label="Tag">
+      <button type="button" class="xbtn" data-del-io="${dir}:${i}" title="Remove row" aria-label="Remove row">×</button>
+      <input class="io-note-in" data-io-dir="${dir}" data-io-i="${i}" data-io-f="note" value="${esc(r.note || '')}" placeholder="Note (optional)" aria-label="Note">
+    </div>`).join('');
+}
+function wireEditList(n){
+  const rows = [];
+  doc.edges.forEach((e, i) => {
+    if(e.from !== n.id && e.to !== n.id) return;
+    const out = e.from === n.id;
+    const other = nodeById(out ? e.to : e.from);
+    const kindOpts = KINDS.map(([v, l]) => `<option value="${v}" ${e.kind === v ? 'selected' : ''}>${esc(l.split(' ')[0])}</option>`).join('');
+    rows.push(`<div class="wire-edit">
+      <div class="wire-path"><span>${out ? 'Out → ' : 'In ← '}${esc(other ? other.name : '?')}</span>
+        <button type="button" class="xbtn" data-del-edge="${i}" title="Remove wire" aria-label="Remove wire">×</button></div>
+      <div class="wire-grid">
+        <select data-edge-i="${i}" data-edge-f="kind" aria-label="Wire type">${kindOpts}</select>
+        <input data-edge-i="${i}" data-edge-f="label" value="${esc(e.label || '')}" placeholder="Cable label" aria-label="Cable label">
+        <input data-edge-i="${i}" data-edge-f="a" value="${esc(e.a || '')}" placeholder="Out port" aria-label="Out port">
+        <input data-edge-i="${i}" data-edge-f="b" value="${esc(e.b || '')}" placeholder="In port" aria-label="In port">
+      </div>
+    </div>`);
+  });
+  return rows.join('') || '<p class="edit-hint">No wires yet.</p>';
+}
+function renderNodeEdit(n){
+  const groupOpts = doc.groups.map(g => `<option value="${esc(g.id)}" ${g.id === n.group ? 'selected' : ''}>${esc(g.name)}</option>`).join('');
+  const kindOpts = KINDS.map(([v, l]) => `<option value="${v}" ${n.kind === v ? 'selected' : ''}>${l}</option>`).join('');
+  const zoneOpts = `<option value="" ${n.zone ? '' : 'selected'}>Off the plan (no location)</option>` +
+    doc.zones.map(z => `<option value="${esc(z.id)}" ${n.zone === z.id ? 'selected' : ''}>${esc(z.name)}</option>`).join('');
+  const facts = (n.facts || []).map(([k, v], i) => `
+    <div class="fact-edit">
+      <input data-fact-k="k" data-i="${i}" value="${esc(k)}" placeholder="Label" aria-label="Fact label">
+      <input data-fact-k="v" data-i="${i}" value="${esc(v)}" placeholder="Value" aria-label="Fact value">
+      <button type="button" class="xbtn" data-del-fact="${i}" title="Remove fact" aria-label="Remove fact">×</button>
+    </div>`).join('') || '<p class="edit-hint">No facts yet.</p>';
+
+  let ioBlock = '';
+  if(n.io){
+    const ins = n.io.inputs || [], outs = n.io.outputs || [];
+    ioBlock = `
+      <h4 class="edit-h">Inputs <button type="button" class="mini-btn" data-add-io="in">+ Add input</button></h4>
+      <div class="io-edit-list">${ioEditRows('in', ins) || '<p class="edit-hint">No inputs listed.</p>'}</div>
+      <h4 class="edit-h">Outputs <button type="button" class="mini-btn" data-add-io="out">+ Add output</button></h4>
+      <div class="io-edit-list">${ioEditRows('out', outs) || '<p class="edit-hint">No outputs listed.</p>'}</div>`;
+  } else {
+    ioBlock = '<p class="edit-hint">Inputs and outputs come from the wires below, or from the device it connects to.</p>';
+  }
+
+  const wireTargets = doc.nodes.filter(x => x.id !== n.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  const addKind = KINDS.map(([v, l]) => `<option value="${v}">${esc(l.split(' ')[0])}</option>`).join('');
+
+  const diag = (n.diag || []).map((sec, si) => `
+    <div class="diag-edit">
+      <div class="diag-edit-head">
+        <input data-diag-title="${si}" value="${esc(sec.title)}" aria-label="Check title" spellcheck="false">
+        <button type="button" class="xbtn" data-del-diag="${si}" title="Remove this checks section" aria-label="Remove checks section">×</button>
+      </div>
+      ${sec.steps.map((st, ti) => `<div class="diag-step-edit">
+        <textarea rows="2" data-diag-step="${si}:${ti}" aria-label="Check step">${esc(st)}</textarea>
+        <button type="button" class="xbtn" data-del-step="${si}:${ti}" title="Remove step" aria-label="Remove step">×</button>
+      </div>`).join('')}
+      <button type="button" class="mini-btn" data-add-step="${si}">+ Add step</button>
+    </div>`).join('') || '<p class="edit-hint">No checks yet. Add a section for this device.</p>';
+
+  inspBody.innerHTML = `
+    <p class="edit-hint">Changes save as you type. Drag the card corner on the map to resize it. Drop the card on a location to stick it there.</p>
+    <div class="edit-sec">
+      <label class="field"><span>Name</span><input data-nf="name" value="${esc(n.name)}" spellcheck="false"></label>
+      <div class="field-2">
+        <label class="field"><span>Top line</span><input data-nf="role" value="${esc(n.role)}" spellcheck="false"></label>
+        <label class="field"><span>Group</span><select data-nf="group">${groupOpts}</select></label>
+      </div>
+      <div class="field-2">
+        <label class="field"><span>Line under name</span><input data-nf="sub" value="${esc(n.sub)}" spellcheck="false"></label>
+        <label class="field"><span>Type</span><select data-nf="kind">${kindOpts}</select></label>
+      </div>
+      <label class="field"><span>Location</span><select data-nf="zone">${zoneOpts}</select></label>
+      <label class="field"><span>Description</span><textarea rows="3" data-nf="what">${esc(n.what)}</textarea></label>
+      <div class="field-2">
+        <label class="field"><span>Width (px)</span><input type="number" min="104" max="1600" data-nf="w" value="${Math.round(n.w)}"></label>
+        <label class="field"><span>Height (px)</span><input type="number" min="48" max="900" data-nf="h" value="${Math.round(n.h)}"></label>
+      </div>
+    </div>
+
+    <h4 class="edit-h">Facts <button type="button" class="mini-btn" data-add-fact>+ Add fact</button></h4>
+    ${facts}
+
+    <h4 class="edit-h">Inputs &amp; outputs</h4>
+    ${ioBlock}
+
+    <h4 class="edit-h">Wires</h4>
+    ${wireEditList(n)}
+    <h4 class="edit-h">Add wire from this device</h4>
+    <div class="wire-add" data-wire-add>
+      <select data-wa="to" aria-label="Connect to device">${wireTargets}</select>
+      <input data-wa="label" placeholder="Cable label" aria-label="Cable label" spellcheck="false">
+      <input data-wa="a" placeholder="Out port on this device" aria-label="Out port" spellcheck="false">
+      <input data-wa="b" placeholder="In port on the other device" aria-label="In port" spellcheck="false">
+      <select data-wa="kind" aria-label="Wire type">${addKind}</select>
+      <button type="button" class="mini-btn" data-add-wire>+ Add wire</button>
+    </div>
+
+    <h4 class="edit-h">Diagnostics <button type="button" class="mini-btn" data-add-diag>+ Add section</button></h4>
+    ${diag}
+
+    <div class="actions-row">
+      <button type="button" class="mini-btn" data-act="dup">Duplicate device</button>
+      <button type="button" class="mini-btn danger" data-act="del">Delete device</button>
+    </div>
+    <p class="actions-note">To move this device to another group, pick a group in the Group box, or drag the card onto a group name in the sidebar. To detach it from a location, set Location to Off the plan.</p>`;
+  inspBody.scrollTop = 0;
+}
+
+function renderBody(n, targetSection){
+  const io = getIO(n);
+  if(state.tab === 'edit' && state.editing){
+    renderNodeEdit(n);
+    return;
+  }
+  if(state.tab === 'io' && io){
+    let html = '';
+    if(io.inputs.length) html += `<h3 class="io-h">Inputs <span>${io.inputs.length}</span></h3><ul class="io-list">${io.inputs.map(ioRow).join('')}</ul>`;
+    if(io.outputs.length) html += `<h3 class="io-h">Outputs <span>${io.outputs.length}</span></h3><ul class="io-list">${io.outputs.map(ioRow).join('')}</ul>`;
+    inspBody.innerHTML = html || '<p class="diag-empty">No inputs or outputs are listed for this device.</p>';
+    inspBody.scrollTop = 0;
+    return;
+  }
+  if(state.tab === 'diag' && n.diag && n.diag.length){
+    inspBody.innerHTML = n.diag.map((sec, si) => `
+      <section class="diag-sec" data-diag="${esc(sec.title)}">
+        <h3>${esc(sec.title)}</h3>
+        ${sec.steps.map((step, i) => {
+          const key = `${n.id}|${si}|${i}`;
+          return `<label class="step"><input type="checkbox" data-check="${esc(key)}" ${state.checks.has(key) ? 'checked' : ''}><span>${esc(step)}</span></label>`;
+        }).join('')}
+      </section>`).join('') + '<p class="diag-foot">Ticked steps reset when you reload the page.</p>';
+    inspBody.scrollTop = 0;
+    const secIndex = targetSection ? n.diag.findIndex(s => s.title === targetSection) : -1;
+    if(secIndex >= 0){
+      const el = inspBody.querySelectorAll('.diag-sec')[secIndex];
+      if(el){
+        inspBody.scrollTop = Math.max(0, el.offsetTop - 10);
+        el.classList.add('flash');
+        setTimeout(() => el.classList.remove('flash'), 1600);
+      }
+    }
+    return;
+  }
+  // Details
+  const ins = io ? io.inputs.length : 0, outs = io ? io.outputs.length : 0;
+  inspBody.innerHTML = `
+    <p class="what">${esc(n.what) || 'No description yet.'}</p>
+    <div class="stats">
+      <div class="stat"><b>${ins}</b><span>Inputs</span></div>
+      <div class="stat"><b>${outs}</b><span>Outputs</span></div>
+      <div class="stat"><b class="text" id="statSpot">${esc(spotOf(n))}</b><span>Spot</span></div>
+    </div>
+    <dl class="facts">${(n.facts || []).map(([k, v]) => `<div class="fact"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    ${n.diag && n.diag.length ? `<button class="linkrow" type="button" data-open-tab="diag"><span>Diagnostics — ${n.diag.length} checks</span><span aria-hidden="true">→</span></button>` : ''}`;
+  inspBody.scrollTop = 0;
+}
+function setTab(id, targetSection){
+  const n = selNode(); if(!n) return;
+  state.tab = id;
+  inspTabs.querySelectorAll('.insp-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+  const active = inspTabs.querySelector('[aria-selected="true"]');
+  inspBody.setAttribute('aria-labelledby', active ? active.id : '');
+  renderBody(n, targetSection || null);
+}
+function renderInspector(targetSection){
+  if(state.multi.size){
+    state.multi = new Set([...state.multi].filter(id => nodeById(id)));
+    if(state.multi.size === 1 && !state.sel){
+      const only = [...state.multi][0];
+      state.multi.clear();
+      state.sel = {type:'node', id:only};
+      if(state.editing) state.tab = 'edit';
+    } else if(state.multi.size <= 1){
+      state.multi.clear();
+    }
+    if(state.multi.size > 1){
+      inspector.hidden = false;
+      renderMultiInspector();
+      return;
+    }
+  }
+  const n = selNode(), z = selZone();
+  if(!n && !z){ inspector.hidden = true; return; }
+  inspector.hidden = false;
+  if(z){ renderZoneInspector(z); return; }
+  renderInspectorHead(n);
+  renderBody(n, targetSection || null);
+}
+function renderMultiInspector(){
+  const nodes = [...state.multi].map(nodeById).filter(Boolean);
+  if(nodes.length < 2){ deselect(); return; }
+  $('inspKicker').innerHTML = `<i style="--c:var(--amber)"></i><span>Selection · ${nodes.length} devices</span>`;
+  $('inspName').textContent = `${nodes.length} devices selected`;
+  $('inspSub').textContent = 'Move them together, or change their group.';
+  $('lockBtn').hidden = true;
+  $('inspClose').innerHTML = CLOSE_SVG;
+  inspTabs.hidden = true;
+  inspTabs.innerHTML = '';
+  inspBody.removeAttribute('aria-labelledby');
+  const groupOpts = doc.groups.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
+  inspBody.innerHTML = `
+    <p class="edit-hint">Switch to Move and drag any selected card to move them all together. Drop them on a location to stick them there. In Select mode, hold Shift to add cards to the box.</p>
+    <label class="field"><span>Move all to group</span><select data-multi-group><option value="">Pick a group…</option>${groupOpts}</select></label>
+    <div class="actions-row">
+      <button type="button" class="mini-btn danger" data-multi-act="del">Delete ${nodes.length} devices</button>
+      <button type="button" class="mini-btn" data-multi-act="clear">Clear selection</button>
+    </div>
+    <h4 class="edit-h">Selected</h4>
+    <ul class="multi-list">${nodes.map(n => `<li><button type="button" class="zone-dev" data-multi-pick="${esc(n.id)}">${esc(n.name)}</button></li>`).join('')}</ul>
+    <p class="actions-note">Click one device here or on the map to edit it alone. Locked devices stay in place when the group moves.</p>`;
+  inspBody.scrollTop = 0;
+}
+function refreshEditBody(n){
+  const sc = inspBody.scrollTop;
+  renderInspectorHead(n);
+  renderBody(n, null);
+  inspBody.scrollTop = sc;
+}
+function syncNodeDom(n){
+  const el = nodeEls[n.id]; if(!el) return;
+  el.className = `node k-${n.kind}${n.hub ? ' hub' : ''}${isNodeLocked(n) ? ' locked' : ''}${selectedIds().includes(n.id) ? ' selected' : ''}`;
+  el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; el.style.width = n.w + 'px'; el.style.height = n.h + 'px';
+  const role = el.querySelector('.node-role'), name = el.querySelector('.node-name'), sub = el.querySelector('.node-sub');
+  if(role) role.textContent = n.role; if(name) name.textContent = n.name; if(sub) sub.textContent = n.sub;
+  el.setAttribute('aria-label', `${n.name} — ${n.role}`);
+}
+function syncNodeSizeInputs(n){
+  if(!selNode() || selNode().id !== n.id) return;
+  ['w', 'h'].forEach(f => {
+    const inp = inspBody.querySelector(`[data-nf="${f}"]`);
+    if(inp && document.activeElement !== inp) inp.value = Math.round(n[f]);
+  });
+}
+function syncNodeLocation(n){
+  if(!selNode() || selNode().id !== n.id) return;
+  const sel = inspBody.querySelector('[data-nf="zone"]');
+  if(sel && document.activeElement !== sel) sel.value = n.zone || '';
+}
+function syncZoneInputs(z){
+  if(!selZone() || selZone().id !== z.id) return;
+  ['x', 'y', 'w', 'h'].forEach(f => {
+    const inp = inspBody.querySelector(`[data-zf="${f}"]`);
+    if(inp && document.activeElement !== inp) inp.value = Math.round(z[f]);
+  });
+}
+function updateSpotStat(id){
+  if(!selNode() || selNode().id !== id) return;
+  const el = document.getElementById('statSpot');
+  const n = nodeById(id);
+  if(el && n) el.textContent = spotOf(n);
+}
+function setLock(key, locked){
+  const isZone = String(key).startsWith('zone:');
+  const zid = isZone ? String(key).slice(5) : null;
+  const n = isZone ? zoneById(zid) : nodeById(key);
+  if(!n) return;
+  if(locked) state.locks.add(key); else state.locks.delete(key);
+  if(isZone){
+    if(zoneEls[zid]) renderZones();
+    doc.nodes.forEach(m => { if(m.zone === zid) syncNodeDom(m); });
+    highlightSelection();
+    if(selZone() && selZone().id === zid) setLockButton(locked, true);
+  } else {
+    const el = nodeEls[key];
+    if(el) el.classList.toggle('locked', isNodeLocked(n));
+    if(selNode() && selNode().id === key) setLockButton(state.locks.has(key), false, !state.locks.has(key) && !!(n.zone && state.locks.has('zone:' + n.zone)));
+  }
+  save(true);
+  const heldByArea = !isZone && !locked && !!n.zone && state.locks.has('zone:' + n.zone);
+  showToast(isZone
+    ? (locked ? `${n.name} locked · its devices cannot move` : `${n.name} unlocked`)
+    : heldByArea
+      ? `${n.name} unlocked here · still locked with ${(zoneById(n.zone) || {}).name || 'its location'}`
+      : `${n.name} ${locked ? 'locked in place' : 'unlocked'}`);
+}
+let toastTimer = 0;
+function showToast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
+}
+/* =========================================================
+   EDIT ACTIONS (devices, locations, groups)
+   ========================================================= */
+function ensureUngrouped(){
+  if(!groupById('ungrouped')) doc.groups.push({id:'ungrouped', name:'Ungrouped', color:'soft'});
+}
+function newId(prefix, exists){
+  let id = prefix + '-' + Date.now().toString(36);
+  while(exists(id)) id += 'x';
+  return id;
+}
+function addDevice(){
+  if(!state.editing) return;
+  commit();
+  ensureUngrouped();
+  const r = canvas.getBoundingClientRect();
+  const cx = (r.width / 2 - state.view.x) / state.view.k;
+  const cy = (r.height / 2 - state.view.y) / state.view.k;
+  const id = newId('device', nodeById);
+  const n = {id, name:'New device', role:'DEVICE', group:'ungrouped', kind:'audio',
+    x:snapVal(cx - 84), y:snapVal(cy - 30), w:168, h:60, sub:'', what:'', facts:[], diag:[], hub:false, zone:null};
+  const home = zoneAtPoint(n.x + n.w / 2, n.y + n.h / 2);
+  if(home) n.zone = home.id;
+  doc.nodes.push(n);
+  renderNodes(); renderSidebar(); applyVisibility(); highlightSelection(); drawWires();
+  selectNode(id, {tab:'edit'});
+  const inp = inspBody.querySelector('[data-nf="name"]');
+  if(inp){ inp.focus({preventScroll:true}); inp.select(); }
+  save(true);
+  showToast('Device added to Ungrouped');
+}
+function duplicateNode(id){
+  const src = nodeById(id); if(!src) return;
+  commit();
+  const copy = clone(src);
+  copy.id = newId(src.id.replace(/-copy\d*$/, '') + '-copy', nodeById);
+  copy.x = snapVal(src.x + 24); copy.y = snapVal(src.y + 24);
+  copy.name = src.name + ' copy';
+  doc.nodes.push(copy);
+  renderAll();
+  selectNode(copy.id, {tab: state.editing ? 'edit' : 'details'});
+  save(true);
+  showToast(`Duplicated ${src.name}`);
+}
+function deleteNode(id){
+  const n = nodeById(id); if(!n) return;
+  const wires = doc.edges.filter(e => e.from === id || e.to === id).length;
+  if(!window.confirm(`Delete “${n.name}”?${wires ? ` Its ${wires} wire${wires === 1 ? '' : 's'} will also be removed.` : ''}`)) return;
+  commit();
+  doc.edges = doc.edges.filter(e => e.from !== id && e.to !== id);
+  doc.nodes = doc.nodes.filter(x => x.id !== id);
+  state.locks.delete(id);
+  state.multi.delete(id);
+  state.sel = null; state.tab = 'details';
+  inspector.hidden = true;
+  renderAll();
+  save(true);
+  showToast(`Deleted ${n.name}`);
+}
+function addZone(){
+  if(!state.editing) return;
+  commit();
+  const r = canvas.getBoundingClientRect();
+  const cx = (r.width / 2 - state.view.x) / state.view.k;
+  const cy = (r.height / 2 - state.view.y) / state.view.k;
+  const id = newId('zone', zoneById);
+  const z = {id, name:'New location', note:'', mark:'', tone:'slate', x:snapVal(cx - 260), y:snapVal(cy - 130), w:520, h:260};
+  doc.zones.push(z);
+  doc.nodes.forEach(n => { if(!n.zone && zoneContaining([z], n.x + n.w / 2, n.y + n.h / 2)) n.zone = z.id; });
+  renderZones(); highlightSelection(); drawWires();
+  selectZone(id, {focusPanel:true});
+  save(true);
+  showToast('Location added · drag it on the map to move it');
+}
+function duplicateZone(id){
+  const src = zoneById(id); if(!src) return;
+  commit();
+  const copy = clone(src);
+  copy.id = newId('zone', zoneById);
+  copy.x = snapVal(src.x + 30); copy.y = snapVal(src.y + 30);
+  copy.name = src.name + ' copy';
+  doc.zones.push(copy);
+  renderAll();
+  selectZone(copy.id);
+  save(true);
+  showToast(`Duplicated ${src.name}`);
+}
+function deleteZone(id){
+  const z = zoneById(id); if(!z) return;
+  if(!window.confirm(`Delete location “${z.name}”? Its devices stay where they are and become off the plan.`)) return;
+  commit();
+  doc.nodes.forEach(n => { if(n.zone === id) n.zone = null; });
+  doc.zones = doc.zones.filter(x => x.id !== id);
+  state.locks.delete('zone:' + id);
+  if(state.sel && state.sel.type === 'zone'){ state.sel = null; inspector.hidden = true; }
+  renderAll();
+  save(true);
+  showToast(`Deleted location ${z.name}`);
+}
+function deleteNodes(ids){
+  const list = ids.map(nodeById).filter(Boolean);
+  if(!list.length) return;
+  const idSet = new Set(list.map(n => n.id));
+  const wires = doc.edges.filter(e => idSet.has(e.from) || idSet.has(e.to)).length;
+  const what = list.length === 1 ? `“${list[0].name}”` : `${list.length} devices`;
+  if(!window.confirm(`Delete ${what}?${wires ? ` Their ${wires} wire${wires === 1 ? '' : 's'} will also be removed.` : ''}`)) return;
+  commit();
+  doc.edges = doc.edges.filter(e => !idSet.has(e.from) && !idSet.has(e.to));
+  doc.nodes = doc.nodes.filter(n => !idSet.has(n.id));
+  idSet.forEach(id => state.locks.delete(id));
+  state.sel = null; state.multi.clear(); state.tab = 'details'; inspector.hidden = true;
+  renderAll();
+  save(true);
+  showToast(list.length === 1 ? `Deleted ${list[0].name}` : `Deleted ${list.length} devices`);
+}
+function addGroup(){
+  if(!state.editing) return;
+  commit();
+  const id = newId('group', groupById);
+  const color = GROUP_COLORS[doc.groups.length % GROUP_COLORS.length][0];
+  doc.groups.push({id, name:'New group', color});
+  renderSidebar();
+  const inp = document.querySelector(`[data-group-name="${id}"]`);
+  if(inp){ inp.focus({preventScroll:true}); inp.select(); inp.scrollIntoView({block:'nearest'}); }
+  save(true);
+  showToast('Group added · give it a name');
+}
+function moveGroup(id, dir){
+  const i = doc.groups.findIndex(g => g.id === id);
+  const j = i + dir;
+  if(i < 0 || j < 0 || j >= doc.groups.length) return;
+  commit();
+  const t = doc.groups[i]; doc.groups[i] = doc.groups[j]; doc.groups[j] = t;
+  renderSidebar();
+  if(selNode()) refreshEditBody(selNode());
+  save(true);
+  const inp = document.querySelector(`[data-group-name="${id}"]`);
+  if(inp) inp.focus({preventScroll:true});
+}
+function deleteGroup(id){
+  const g = groupById(id); if(!g) return;
+  if(id === 'ungrouped'){ showToast('Ungrouped cannot be deleted'); return; }
+  const count = doc.nodes.filter(n => n.group === id).length;
+  if(!window.confirm(`Delete group “${g.name}”?${count ? ` Its ${count} device${count === 1 ? '' : 's'} will move to Ungrouped.` : ''}`)) return;
+  commit();
+  ensureUngrouped();
+  doc.nodes.forEach(n => { if(n.group === id) n.group = 'ungrouped'; });
+  doc.groups = doc.groups.filter(x => x.id !== id);
+  state.hidden.delete(id);
+  renderAll();
+  save(true);
+  showToast(count ? `Group deleted · ${count} device${count === 1 ? '' : 's'} moved to Ungrouped` : 'Group deleted');
+}
+
+/* =========================================================
+   INSPECTOR FIELD EDITING
+   ========================================================= */
+const IO_DIR = {in:'inputs', out:'outputs'};
+
+function addWireFromForm(n){
+  const box = inspBody.querySelector('[data-wire-add]'); if(!box) return;
+  const get = k => box.querySelector(`[data-wa="${k}"]`);
+  const to = get('to') ? get('to').value : '';
+  const other = nodeById(to);
+  if(!other || to === n.id){ showToast('Pick a device to connect to'); return; }
+  const label = (get('label').value || '').trim() || 'Link';
+  const a = (get('a').value || '').trim(), b = (get('b').value || '').trim();
+  const kind = get('kind').value || 'audio';
+  commit();
+  doc.edges.push({from:n.id, to, label, a, b, kind});
+  refreshEditBody(n);
+  updateCounts();
+  drawWires();
+  save(true);
+  showToast(`Wire added → ${other.name}`);
+}
+
+inspBody.addEventListener('focusin', e => {
+  if(e.target.matches('input, textarea, select') && !e.target.matches('input[type="checkbox"]') && !pendingSnap){
+    pendingSnap = snapshot();
+  }
+});
+inspBody.addEventListener('input', e => {
+  const t = e.target;
+  const n = selNode(), z = selZone();
+  if(t.dataset.nf && n){
+    const f = t.dataset.nf, v = t.value;
+    if(f === 'zone'){
+      fieldChanged(true);
+      n.zone = v && zoneById(v) ? v : null;
+      syncNodeDom(n); syncNodeLocation(n); updateSpotStat(n.id); drawWires();
+      save(true);
+      const zn = n.zone ? zoneById(n.zone) : null;
+      showToast(zn ? `${n.name} → ${zn.name}${state.locks.has('zone:' + zn.id) ? ' (locked)' : ''}` : `${n.name} removed from its location`);
+      return;
+    }
+    if(f === 'group'){
+      if(!groupById(v)) return;
+      fieldChanged(true);
+      n.group = v;
+      updateKickerFor(n);
+      renderSidebar(); applyVisibility(); drawWires();
+    } else if(f === 'kind'){
+      fieldChanged(true);
+      n.kind = v;
+      syncNodeDom(n); updateKickerFor(n); drawWires();
+    } else if(f === 'w' || f === 'h'){
+      const num = parseInt(v, 10); if(!Number.isFinite(num)) return;
+      const val = f === 'w' ? clamp(num, 104, 1600) : clamp(num, 48, 900);
+      fieldChanged(false);
+      n[f] = val;
+      syncNodeDom(n); drawWires();
+    } else {
+      fieldChanged(false);
+      n[f] = v;
+      if(f === 'name') $('inspName').textContent = n.name || ' ';
+      if(f === 'role' || f === 'sub' || f === 'name') syncNodeDom(n);
+      if(f === 'sub') $('inspSub').textContent = n.sub;
+      if(f === 'name' || f === 'role' || f === 'sub') drawWires();
+    }
+    save();
+  } else if(t.dataset.zf && z){
+    const f = t.dataset.zf;
+    if(f === 'tone'){
+      fieldChanged(true);
+      z.tone = TONES.some(x => x[0] === t.value) ? t.value : 'slate';
+      renderZones(); updateZoneHeader(z); drawWires();
+    } else if(f === 'w' || f === 'h' || f === 'x' || f === 'y'){
+      const num = parseInt(t.value, 10); if(!Number.isFinite(num)) return;
+      fieldChanged(false);
+      z[f] = f === 'w' ? clamp(num, 120, 8000) : f === 'h' ? clamp(num, 80, 6000) : num;
+      const el = zoneEls[z.id];
+      if(el){ el.style.left = z.x + 'px'; el.style.top = z.y + 'px'; el.style.width = z.w + 'px'; el.style.height = z.h + 'px'; }
+      if(selNode()) updateSpotStat(selNode().id);
+    } else {
+      fieldChanged(false);
+      z[f] = t.value;
+      renderZones(); updateZoneHeader(z); drawWires();
+    }
+    save();
+  } else if(t.dataset.factK && n){
+    const i = +t.dataset.i, k = t.dataset.factK === 'k' ? 0 : 1;
+    if(!n.facts[i]) return;
+    fieldChanged(false);
+    n.facts[i][k] = t.value;
+    save();
+  } else if(t.dataset.ioDir && n && n.io){
+    const arr = n.io[IO_DIR[t.dataset.ioDir]];
+    const row = arr && arr[+t.dataset.ioI];
+    if(!row) return;
+    fieldChanged(false);
+    row[t.dataset.ioF] = t.value;
+    save();
+  } else if(t.dataset.edgeI !== undefined && t.dataset.edgeF !== undefined){
+    const edge = doc.edges[+t.dataset.edgeI];
+    if(!edge) return;
+    const f = t.dataset.edgeF;
+    if(f === 'kind') fieldChanged(true); else fieldChanged(false);
+    edge[f] = t.value;
+    drawWires();
+    save();
+  } else if(t.dataset.diagTitle !== undefined && n){
+    const sec = n.diag && n.diag[+t.dataset.diagTitle];
+    if(!sec) return;
+    fieldChanged(false);
+    sec.title = t.value;
+    save();
+  } else if(t.dataset.diagStep !== undefined && n){
+    const [si, ti] = t.dataset.diagStep.split(':').map(Number);
+    const sec = n.diag && n.diag[si];
+    if(!sec || sec.steps[ti] === undefined) return;
+    fieldChanged(false);
+    sec.steps[ti] = t.value;
+    save();
+  }
+});
+
+inspBody.addEventListener('change', e => {
+  const cb = e.target.closest('input[data-check]');
+  if(cb){
+    if(cb.checked) state.checks.add(cb.dataset.check); else state.checks.delete(cb.dataset.check);
+    return;
+  }
+  const mg = e.target.closest('[data-multi-group]');
+  if(mg && state.multi.size > 1 && mg.value){
+    const g = groupById(mg.value); if(!g) return;
+    commit();
+    const ids = selectedIds();
+    ids.forEach(id => { const m = nodeById(id); if(m) m.group = g.id; });
+    renderSidebar(); applyVisibility(); highlightSelection(); drawWires();
+    renderInspector();
+    save(true);
+    showToast(`${ids.length} devices → ${g.name}`);
+  }
+});
+
+inspBody.addEventListener('click', e => {
+  const n = selNode(), z = selZone();
+  const btn = e.target.closest('button, [data-open-tab]'); if(!btn) return;
+  if(state.multi.size > 1){
+    if(btn.dataset.multiPick !== undefined) selectNode(btn.dataset.multiPick, {tab:'edit'});
+    else if(btn.dataset.multiAct === 'clear') deselect();
+    else if(btn.dataset.multiAct === 'del') deleteNodes(selectedIds());
+    return;
+  }
+  const tab = btn.dataset.openTab;
+  if(tab && n){ setTab(tab); return; }
+  if(!n) {
+    if(!z) return;
+    if(btn.dataset.zoneDev !== undefined){ selectNode(btn.dataset.zoneDev, {tab:'edit'}); return; }
+    if(btn.dataset.zoneDetach !== undefined){
+      const dn = nodeById(btn.dataset.zoneDetach); if(!dn) return;
+      commit();
+      dn.zone = null;
+      syncNodeDom(dn);
+      renderZones(); highlightSelection(); drawWires();
+      renderZoneBody(z);
+      if(selNode()) syncNodeLocation(selNode());
+      save(true);
+      showToast(`${dn.name} removed from ${z.name}`);
+      return;
+    }
+    const zact = btn.dataset.zact;
+    if(zact === 'dup') duplicateZone(z.id);
+    else if(zact === 'del') deleteZone(z.id);
+    return;
+  }
+  if(btn.dataset.addFact !== undefined){
+    commit(); n.facts = n.facts || []; n.facts.push(['', '']);
+    refreshEditBody(n);
+    const ins = inspBody.querySelectorAll('[data-fact-k="k"]');
+    if(ins.length) ins[ins.length - 1].focus({preventScroll:true});
+  } else if(btn.dataset.delFact !== undefined){
+    commit(); n.facts.splice(+btn.dataset.delFact, 1); refreshEditBody(n);
+  } else if(btn.dataset.addIo !== undefined){
+    commit();
+    if(!n.io) n.io = {inputs:[], outputs:[]};
+    const arr = n.io[btn.dataset.addIo === 'out' ? 'outputs' : 'inputs'];
+    arr.push({port:'', name:'', note:''});
+    refreshEditBody(n);
+  } else if(btn.dataset.delIo !== undefined){
+    const [dir, idx] = btn.dataset.delIo.split(':');
+    const arr = n.io && n.io[IO_DIR[dir]]; if(!arr) return;
+    commit(); arr.splice(+idx, 1); refreshEditBody(n);
+  } else if(btn.dataset.delEdge !== undefined){
+    commit();
+    doc.edges.splice(+btn.dataset.delEdge, 1);
+    refreshEditBody(n); updateCounts(); drawWires(); save(true);
+    showToast('Wire removed');
+  } else if(btn.dataset.addWire !== undefined){
+    addWireFromForm(n);
+  } else if(btn.dataset.addDiag !== undefined){
+    commit();
+    n.diag = n.diag || [];
+    n.diag.push({title:'Checks', steps:['']});
+    refreshEditBody(n);
+  } else if(btn.dataset.delDiag !== undefined){
+    commit(); n.diag.splice(+btn.dataset.delDiag, 1); refreshEditBody(n); save(true);
+  } else if(btn.dataset.addStep !== undefined){
+    const sec = n.diag && n.diag[+btn.dataset.addStep]; if(!sec) return;
+    commit(); sec.steps.push(''); refreshEditBody(n);
+    const tas = inspBody.querySelectorAll(`[data-diag-step^="${btn.dataset.addStep}:"]`);
+    if(tas.length) tas[tas.length - 1].focus({preventScroll:true});
+  } else if(btn.dataset.delStep !== undefined){
+    const [si, ti] = btn.dataset.delStep.split(':').map(Number);
+    const sec = n.diag && n.diag[si]; if(!sec) return;
+    commit(); sec.steps.splice(ti, 1); refreshEditBody(n); save(true);
+  } else if(btn.dataset.act === 'dup'){
+    duplicateNode(n.id);
+  } else if(btn.dataset.act === 'del'){
+    deleteNode(n.id);
+  }
+});
+
+/* =========================================================
+   SIDEBAR HANDLERS
+   ========================================================= */
+const groupList = $('groupList');
+groupList.addEventListener('focusin', e => {
+  if(e.target.matches('[data-group-name], [data-group-color]') && !pendingSnap) pendingSnap = snapshot();
+});
+groupList.addEventListener('input', e => {
+  const t = e.target;
+  if(t.dataset.groupName !== undefined && t.matches('input')){
+    const g = groupById(t.dataset.groupName); if(!g) return;
+    fieldChanged(false);
+    g.name = t.value || ' ';
+    const n = selNode();
+    if(n){
+      updateKickerFor(n);
+      const opt = inspBody.querySelector(`[data-nf="group"] option[value="${CSS.escape(g.id)}"]`);
+      if(opt) opt.textContent = g.name;
+    }
+    save();
+  }
+});
+groupList.addEventListener('change', e => {
+  const t = e.target;
+  if(t.matches('input[type="checkbox"][data-group]')){
+    setGroupVisible(t.dataset.group, t.checked);
+  } else if(t.matches('select[data-group-color]')){
+    const g = groupById(t.dataset.groupColor); if(!g) return;
+    fieldChanged(true);
+    g.color = t.value;
+    save(true);
+    showToast(`${g.name} colour changed`);
+  }
+});
+groupList.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.groupUp !== undefined) moveGroup(b.dataset.groupUp, -1);
+  else if(b.dataset.groupDown !== undefined) moveGroup(b.dataset.groupDown, 1);
+  else if(b.dataset.groupDel !== undefined) deleteGroup(b.dataset.groupDel);
+});
+/* =========================================================
+   POINTER: DEVICE DRAG / RESIZE, LOCATION DRAG / RESIZE
+   ========================================================= */
+let drag = null;
+const nodesEl = $('nodes'), zonesEl = $('zones');
+
+function clearDropZone(d){
+  if(d && d.zoneEl){ d.zoneEl.classList.remove('drop-target'); d.zoneEl = null; }
+}
+
+nodesEl.addEventListener('pointerdown', e => {
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  const el = e.target.closest('.node'); if(!el) return;
+  const id = el.dataset.node, n = nodeById(id); if(!n) return;
+  if(state.viewOnly || state.shared){
+    e.stopPropagation();
+    selectNode(id);
+    return;
+  }
+  const isResize = state.editing && !!e.target.closest('.node-resize');
+  if(state.editing && state.tool === 'select' && !isResize) return; // the canvas draws the selection box
+  e.stopPropagation();
+  const locked = isNodeLocked(n);
+  if(isResize && locked) return;
+  const ids = selectedIds();
+  const group = (!isResize && ids.length > 1 && ids.includes(id))
+    ? ids.filter(gid => gid !== id).map(gid => { const m = nodeById(gid); return {id:gid, x:m.x, y:m.y, locked:isNodeLocked(m)}; })
+    : [];
+  drag = {type:'node', mode: isResize ? 'resize' : 'move', id, pid:e.pointerId,
+    sx:e.clientX, sy:e.clientY, ox:n.x, oy:n.y, ow:n.w, oh:n.h,
+    snap:null, moved:false, locked, el, row:null, dropGroup:null, group, zoneEl:null};
+  try{ nodesEl.setPointerCapture(e.pointerId); }catch(err){}
+});
+
+nodesEl.addEventListener('pointermove', e => {
+  if(!drag || drag.type !== 'node' || e.pointerId !== drag.pid) return;
+  const n = nodeById(drag.id); if(!n){ drag = null; return; }
+  const dx = (e.clientX - drag.sx) / state.view.k, dy = (e.clientY - drag.sy) / state.view.k;
+  if(!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return;
+  if(drag.locked){ drag.moved = true; return; }
+  if(!drag.moved){
+    drag.moved = true;
+    drag.snap = snapshot();
+    drag.el.style.pointerEvents = 'none';
+    const inMulti = state.multi.size > 1 && state.multi.has(drag.id);
+    if(!inMulti){
+      if(state.editing){
+        const cur = selNode();
+        if(!cur || cur.id !== drag.id) selectNode(drag.id, {tab:'edit'});
+      } else if(!selNode() || selNode().id !== drag.id){
+        selectNode(drag.id);
+      }
+    }
+  }
+  if(drag.mode === 'resize'){
+    n.w = clamp(snapVal(drag.ow + dx), 104, 1600);
+    n.h = clamp(snapVal(drag.oh + dy), 48, 900);
+    syncNodeDom(n); syncNodeSizeInputs(n); drawWires();
+  } else {
+    n.x = snapVal(drag.ox + dx); n.y = snapVal(drag.oy + dy);
+    const ddx = n.x - drag.ox, ddy = n.y - drag.oy;
+    for(const m of drag.group){
+      if(m.locked) continue;
+      const mn = nodeById(m.id); if(!mn) continue;
+      mn.x = m.x + ddx; mn.y = m.y + ddy;
+      syncNodeDom(mn);
+    }
+    if(state.editing){
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const rowEl = under && under.closest ? under.closest('.group-row[data-group-row]') : null;
+      if(rowEl !== drag.row){
+        if(drag.row) drag.row.classList.remove('drop-target');
+        drag.row = rowEl;
+        if(rowEl) rowEl.classList.add('drop-target');
+      }
+      drag.dropGroup = rowEl ? rowEl.dataset.groupRow : null;
+      drag.el.classList.add('dragging');
+    }
+    // show which location will take the card on drop
+    let targetEl = null;
+    if(!drag.dropGroup){
+      const zt = zoneAtPoint(n.x + n.w / 2, n.y + n.h / 2);
+      if(zt && zt.id !== n.zone) targetEl = zoneEls[zt.id] || null;
+    }
+    if(drag.zoneEl !== targetEl){
+      if(drag.zoneEl) drag.zoneEl.classList.remove('drop-target');
+      drag.zoneEl = targetEl;
+      if(targetEl) targetEl.classList.add('drop-target');
+    }
+    syncNodeDom(n); drawWires(); updateSpotStat(n.id);
+  }
+  save();
+});
+
+function endNodeDrag(e, cancelled){
+  if(!drag || drag.type !== 'node' || e.pointerId !== drag.pid) return;
+  const d = drag; drag = null;
+  clearDropZone(d);
+  if(d.el){ d.el.style.pointerEvents = ''; d.el.classList.remove('dragging'); }
+  if(d.row) d.row.classList.remove('drop-target');
+  try{ nodesEl.releasePointerCapture(e.pointerId); }catch(err){}
+  const n = nodeById(d.id); if(!n) return;
+  const members = d.group.map(g => ({g, n:nodeById(g.id)})).filter(x => x.n);
+  if(!d.moved){
+    if(state.editing && e.target && e.target.closest && e.target.closest('.node-resize')) return;
+    selectNode(d.id);
+    return;
+  }
+  if(d.locked){
+    if(!cancelled){
+      const z = zoneOf(n);
+      showToast(state.locks.has(n.id)
+        ? `${n.name} is locked · unlock it in its panel first`
+        : `${n.name} is locked with ${z ? z.name : 'its location'} · unlock the location first`);
+    }
+    return;
+  }
+  if(cancelled){
+    n.x = d.ox; n.y = d.oy; n.w = d.ow; n.h = d.oh;
+    for(const {g, n:mn} of members){ if(g.locked) continue; mn.x = g.x; mn.y = g.y; syncNodeDom(mn); }
+    syncNodeDom(n); drawWires();
+    if(selNode() && selNode().id === n.id) refreshEditBody(n);
+    save(true);
+    return;
+  }
+  if(d.mode === 'move' && state.editing && d.dropGroup && groupById(d.dropGroup)){
+    const grp = groupById(d.dropGroup);
+    n.x = d.ox; n.y = d.oy;
+    for(const {g, n:mn} of members){ if(g.locked) continue; mn.x = g.x; mn.y = g.y; }
+    const targets = [n, ...members.filter(x => !x.g.locked).map(x => x.n)];
+    let changed = 0;
+    targets.forEach(m => { if(m.group !== d.dropGroup){ m.group = d.dropGroup; changed++; } });
+    renderNodes(); applyVisibility(); highlightSelection(); drawWires();
+    if(selNode()) refreshEditBody(selNode()); else if(state.multi.size > 1) renderInspector();
+    if(changed){
+      pushUndo(d.snap);
+      showToast(targets.length > 1 ? `${changed} device${changed === 1 ? '' : 's'} → ${grp.name}` : `${n.name} → ${grp.name}`);
+    }
+    save(true);
+    return;
+  }
+  // drop on the map: cards that land inside a location stick to it
+  const moved = [n, ...members.filter(x => !x.g.locked).map(x => x.n)];
+  const changed = [];
+  for(const m of moved){
+    const z = zoneAtPoint(m.x + m.w / 2, m.y + m.h / 2);
+    if(z && m.zone !== z.id){ m.zone = z.id; changed.push({m, z}); }
+  }
+  for(const m of moved) syncNodeDom(m);
+  pushUndo(d.snap);
+  drawWires();
+  if(selNode() && moved.some(m => m.id === selNode().id)){
+    if(d.mode === 'resize') syncNodeSizeInputs(n);
+    syncNodeLocation(selNode());
+    updateSpotStat(selNode().id);
+  }
+  if(changed.length){
+    const z0 = changed[0].z, sameZ = changed.every(c => c.z.id === z0.id);
+    if(changed.length === 1){
+      showToast(`${changed[0].m.name} → ${z0.name}${state.locks.has('zone:' + z0.id) ? ' (locked)' : ''}`);
+    } else {
+      showToast(sameZ ? `${changed.length} devices → ${z0.name}` : `${changed.length} devices moved into new locations`);
+    }
+  } else if(d.mode === 'move'){
+    const stayed = members.filter(x => x.g.locked).length;
+    if(stayed) showToast(`${stayed} locked device${stayed === 1 ? '' : 's'} stayed in place`);
+  }
+  save(true);
+}
+nodesEl.addEventListener('pointerup', e => endNodeDrag(e, false));
+nodesEl.addEventListener('pointercancel', e => endNodeDrag(e, true));
+
+zonesEl.addEventListener('pointerdown', e => {
+  if(!state.editing || state.tool !== 'move') return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  const el = e.target.closest('.zone'); if(!el) return;
+  const id = el.dataset.zone, z = zoneById(id); if(!z) return;
+  e.stopPropagation();
+  const isResize = !!e.target.closest('.zone-handle');
+  const locked = state.locks.has('zone:' + id);
+  if(isResize && locked) return;
+  const bound = doc.nodes.filter(n => n.zone === id).map(n => ({id:n.id, x:n.x, y:n.y, locked: state.locks.has(n.id)}));
+  drag = {type:'zone', mode: isResize ? 'resize' : 'move', id, pid:e.pointerId,
+    sx:e.clientX, sy:e.clientY, ox:z.x, oy:z.y, ow:z.w, oh:z.h,
+    snap:null, moved:false, locked, el, nodes:bound};
+  try{ zonesEl.setPointerCapture(e.pointerId); }catch(err){}
+});
+zonesEl.addEventListener('pointermove', e => {
+  if(!drag || drag.type !== 'zone' || e.pointerId !== drag.pid) return;
+  const z = zoneById(drag.id); if(!z){ drag = null; return; }
+  const dx = (e.clientX - drag.sx) / state.view.k, dy = (e.clientY - drag.sy) / state.view.k;
+  if(!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return;
+  if(drag.locked){ drag.moved = true; return; }
+  if(!drag.moved){
+    drag.moved = true;
+    drag.snap = snapshot();
+    const cur = selZone();
+    if(!cur || cur.id !== drag.id) selectZone(drag.id);
+    drag.el.classList.add('dragging');
+  }
+  if(drag.mode === 'resize'){
+    z.w = clamp(snapVal(drag.ow + dx), 120, 8000);
+    z.h = clamp(snapVal(drag.oh + dy), 80, 6000);
+  } else {
+    z.x = snapVal(drag.ox + dx); z.y = snapVal(drag.oy + dy);
+    const ddx = z.x - drag.ox, ddy = z.y - drag.oy;
+    for(const m of drag.nodes){
+      if(m.locked) continue;
+      const mn = nodeById(m.id); if(!mn) continue;
+      mn.x = m.x + ddx; mn.y = m.y + ddy;
+      syncNodeDom(mn);
+    }
+  }
+  const el2 = zoneEls[z.id];
+  if(el2){ el2.style.left = z.x + 'px'; el2.style.top = z.y + 'px'; el2.style.width = z.w + 'px'; el2.style.height = z.h + 'px'; }
+  syncZoneInputs(z);
+  drawWires();
+  save();
+});
+function endZoneDrag(e, cancelled){
+  if(!drag || drag.type !== 'zone' || e.pointerId !== drag.pid) return;
+  const d = drag; drag = null;
+  try{ zonesEl.releasePointerCapture(e.pointerId); }catch(err){}
+  if(d.el) d.el.classList.remove('dragging');
+  const z = zoneById(d.id); if(!z) return;
+  if(!d.moved){ selectZone(d.id); return; }
+  if(d.locked){
+    if(!cancelled){
+      if(!selZone() || selZone().id !== z.id) selectZone(z.id);
+      showToast(`${z.name} is locked · unlock it in its panel first`);
+    }
+    return;
+  }
+  if(cancelled){
+    z.x = d.ox; z.y = d.oy; z.w = d.ow; z.h = d.oh;
+    for(const m of d.nodes){ const mn = nodeById(m.id); if(mn){ mn.x = m.x; mn.y = m.y; syncNodeDom(mn); } }
+    if(selZone() && selZone().id === z.id) renderInspector();
+    renderZones(); highlightSelection(); drawWires();
+    save(true);
+    return;
+  }
+  pushUndo(d.snap);
+  renderZones(); highlightSelection(); drawWires();
+  if(selNode()) updateSpotStat(selNode().id);
+  save(true);
+}
+zonesEl.addEventListener('pointerup', e => endZoneDrag(e, false));
+zonesEl.addEventListener('pointercancel', e => endZoneDrag(e, true));
+
+/* =========================================================
+   CANVAS PAN + PINCH ZOOM + SELECT BOX
+   ========================================================= */
+let pan = null, pinch = null, marquee = null, spaceHeld = false;
+const pointers = new Map();
+
+function worldPoint(clientX, clientY){
+  const r = canvas.getBoundingClientRect();
+  return {x:(clientX - r.left - state.view.x) / state.view.k, y:(clientY - r.top - state.view.y) / state.view.k};
+}
+function nodesInRect(rect){
+  return doc.nodes.filter(n => groupVisible(n.group)
+    && n.x < rect.x + rect.w && n.x + n.w > rect.x && n.y < rect.y + rect.h && n.y + n.h > rect.y).map(n => n.id);
+}
+function previewSelection(ids){
+  const set = new Set(ids);
+  Object.entries(nodeEls).forEach(([nid, el]) => {
+    const on = set.has(nid);
+    el.classList.toggle('selected', on);
+    el.setAttribute('aria-pressed', String(on));
+  });
+}
+function cancelMarquee(){
+  marquee = null;
+  const mEl = $('marquee'); if(mEl) mEl.hidden = true;
+  highlightSelection();
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  if(e.target.closest('.canvas-foot, .toast, .empty-note')) return;
+  const ae = document.activeElement;
+  if(ae && ae !== document.body && ae.blur && !(ae.matches && ae.matches('input, textarea, select'))) ae.blur();
+  pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+  if(pointers.size === 2){
+    pan = null;
+    if(marquee) cancelMarquee();
+    canvas.classList.remove('panning');
+    const pts = [...pointers.values()];
+    const r = canvas.getBoundingClientRect();
+    pinch = {d: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1, k: state.view.k, vx: state.view.x, vy: state.view.y,
+             mx:(pts[0].x + pts[1].x) / 2 - r.left, my:(pts[0].y + pts[1].y) / 2 - r.top};
+    return;
+  }
+  if(pointers.size > 2) return;
+  cancelAnim();
+  const selectTool = state.editing && state.tool === 'select' && !state.viewOnly && !state.shared;
+  if(selectTool && !spaceHeld && !(e.target.closest && e.target.closest('.node-resize'))){
+    const nodeEl = e.target.closest ? e.target.closest('.node') : null;
+    const zoneEl = e.target.closest ? e.target.closest('.zone') : null;
+    marquee = {pid:e.pointerId, sx:e.clientX, sy:e.clientY, moved:false, shift:e.shiftKey,
+      targetNode: nodeEl ? nodeEl.dataset.node : null,
+      targetZone: zoneEl ? zoneEl.dataset.zone : null,
+      base: e.shiftKey ? new Set(selectedIds()) : new Set(), hits:new Set()};
+    return;
+  }
+  pan = {pid:e.pointerId, sx:e.clientX, sy:e.clientY, vx:state.view.x, vy:state.view.y, moved:false};
+});
+canvas.addEventListener('pointermove', e => {
+  if(pointers.has(e.pointerId)) pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(pinch && pointers.size >= 2){
+    const pts = [...pointers.values()];
+    const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+    const r = canvas.getBoundingClientRect();
+    const mx = (pts[0].x + pts[1].x) / 2 - r.left, my = (pts[0].y + pts[1].y) / 2 - r.top;
+    const k2 = clamp(pinch.k * (d / pinch.d), 0.25, 2.2);
+    const wx = (pinch.mx - pinch.vx) / pinch.k, wy = (pinch.my - pinch.vy) / pinch.k;
+    state.view.k = k2;
+    state.view.x = mx - wx * k2;
+    state.view.y = my - wy * k2;
+    applyView();
+    return;
+  }
+  if(marquee && marquee.pid === e.pointerId){
+    if(!marquee.moved && Math.hypot(e.clientX - marquee.sx, e.clientY - marquee.sy) < 4) return;
+    marquee.moved = true;
+    const r = canvas.getBoundingClientRect();
+    const x1 = marquee.sx - r.left, y1 = marquee.sy - r.top, x2 = e.clientX - r.left, y2 = e.clientY - r.top;
+    const mEl = $('marquee');
+    mEl.hidden = false;
+    mEl.style.left = Math.min(x1, x2) + 'px'; mEl.style.top = Math.min(y1, y2) + 'px';
+    mEl.style.width = Math.abs(x2 - x1) + 'px'; mEl.style.height = Math.abs(y2 - y1) + 'px';
+    const a = worldPoint(Math.min(marquee.sx, e.clientX), Math.min(marquee.sy, e.clientY));
+    const b = worldPoint(Math.max(marquee.sx, e.clientX), Math.max(marquee.sy, e.clientY));
+    marquee.hits = new Set(nodesInRect({x:a.x, y:a.y, w:b.x - a.x, h:b.y - a.y}));
+    previewSelection([...marquee.base, ...marquee.hits]);
+    return;
+  }
+  if(!pan || pan.pid !== e.pointerId) return;
+  const dx = e.clientX - pan.sx, dy = e.clientY - pan.sy;
+  if(!pan.moved && Math.hypot(dx, dy) < 4) return;
+  if(!pan.moved){ pan.moved = true; canvas.classList.add('panning'); }
+  state.view.x = pan.vx + dx; state.view.y = pan.vy + dy;
+  applyView();
+});
+function endCanvasPointer(e){
+  if(pointers.has(e.pointerId)) pointers.delete(e.pointerId);
+  try{ canvas.releasePointerCapture(e.pointerId); }catch(err){}
+  if(pinch){
+    canvas.classList.remove('zoom-close');
+    if(pointers.size < 2){ pinch = null; pan = null; save(); }
+    return;
+  }
+  if(marquee && marquee.pid === e.pointerId){
+    const m = marquee; marquee = null;
+    const mEl = $('marquee'); if(mEl) mEl.hidden = true;
+    if(e.type === 'pointercancel'){ highlightSelection(); return; }
+    if(!m.moved){
+      if(m.targetNode){
+        if(m.shift) toggleNodeInSelection(m.targetNode);
+        else selectNode(m.targetNode, state.editing ? {tab:'edit'} : undefined);
+      } else if(m.targetZone && state.editing){
+        if(!m.shift) selectZone(m.targetZone);
+      } else if(!m.shift){
+        deselect();
+      }
+      return;
+    }
+    const ids = [...new Set([...m.base, ...m.hits])];
+    selectNodes(ids);
+    return;
+  }
+  if(pan && pan.pid === e.pointerId){
+    const p = pan; pan = null;
+    canvas.classList.remove('panning');
+    if(!p.moved && e.type === 'pointerup' && !spaceHeld && (state.sel || state.multi.size)) deselect();
+    save();
+  }
+}
+canvas.addEventListener('pointerup', endCanvasPointer);
+canvas.addEventListener('pointercancel', endCanvasPointer);
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = canvas.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0016));
+}, {passive:false});
+
+/* =========================================================
+   EDIT MODE, LAYOUTS, VIEW ONLY, SHARE, EXPORT / IMPORT
+   ========================================================= */
+function applyEditingChrome(){
+  const ro = state.viewOnly || state.shared;
+  const selectTool = state.editing && state.tool === 'select' && !ro;
+  document.body.classList.toggle('editing', state.editing);
+  document.body.classList.toggle('view-only', state.viewOnly);
+  document.body.classList.toggle('tool-select', selectTool);
+  const t = $('editToggle');
+  t.classList.toggle('on', state.editing);
+  t.textContent = state.editing ? 'Done' : 'Edit';
+  t.setAttribute('aria-pressed', String(state.editing));
+  t.hidden = ro;
+  $('editBar').hidden = !state.editing || ro;
+  const sb = $('snapBtn');
+  sb.classList.toggle('on', state.snap);
+  sb.setAttribute('aria-pressed', String(state.snap));
+  sb.textContent = state.snap ? 'Snap: 10 px' : 'Snap: off';
+  const vo = $('viewOnlyBtn');
+  vo.hidden = state.shared || !state.viewOnly;
+  vo.classList.toggle('on', state.viewOnly);
+  vo.setAttribute('aria-pressed', String(state.viewOnly));
+  $('viewOnlyLink').hidden = state.viewOnly || state.shared;
+  $('sharedBadge').hidden = !state.shared;
+  $('saveCopy').hidden = !state.shared;
+  $('resetMap').hidden = ro;
+  const tm = $('toolMove'), ts = $('toolSelect');
+  tm.classList.toggle('on', state.tool === 'move');
+  tm.setAttribute('aria-pressed', String(state.tool === 'move'));
+  ts.classList.toggle('on', state.tool === 'select');
+  ts.setAttribute('aria-pressed', String(state.tool === 'select'));
+  tm.disabled = ts.disabled = ro;
+  const hint = $('canvasHint');
+  if(hint){
+    hint.textContent = ro
+      ? 'Click a device for details · Drag the background to pan · Scroll to zoom'
+      : selectTool
+        ? 'Drag a box to select devices · Hold Space to pan · Scroll to zoom'
+        : state.editing
+          ? 'Drag a card to move it · drop it on a location to stick it there · drag a corner to resize'
+          : 'Drag the background to pan · Scroll to zoom · Drag a device to move it · Click for details';
+  }
+  if(state.editing && !ro) zonesEl.removeAttribute('aria-hidden'); else zonesEl.setAttribute('aria-hidden', 'true');
+}
+function setEditing(on){
+  if(state.editing === on) return;
+  if(on && (state.viewOnly || state.shared)) return;
+  pendingSnap = null;
+  state.editing = on;
+  const sn = selNode(), sz = selZone();
+  if(!on){
+    state.tool = 'move';
+    if(state.multi.size) state.multi.clear();
+    if(sz){ state.sel = null; state.tab = 'details'; inspector.hidden = true; }
+    else if(sn && state.tab === 'edit'){ state.tab = 'details'; }
+  } else if(sn){ state.tab = 'edit'; }
+  applyEditingChrome();
+  renderAll();
+  if(selNode() || selZone()) renderInspector();
+  save();
+  showToast(on ? 'Edit mode on · drag cards, corners and locations' : 'Edit mode off');
+}
+function setTool(t){
+  if(!state.editing || state.viewOnly || state.shared || state.tool === t) return;
+  state.tool = t === 'select' ? 'select' : 'move';
+  applyEditingChrome();
+  save();
+  showToast(state.tool === 'select' ? 'Drag to select on · drag a box around cards' : 'Drag to move on');
+}
+function setViewOnly(on){
+  if(state.shared) return;
+  if(on && state.editing) setEditing(false);
+  state.viewOnly = on;
+  if(on) deselect();
+  applyEditingChrome();
+  renderAll();
+  if(selNode() || selZone()) renderInspector();
+  save(true);
+  showToast(on ? 'View only on · the map cannot be changed' : 'View only off');
+}
+
+/* ---------- Named layouts ---------- */
+function renderLayoutSelect(){
+  const sel = $('layoutSel'); if(!sel) return;
+  sel.innerHTML = layouts.map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+  if(layouts.some(l => l.id === activeLayout)) sel.value = activeLayout;
+  sel.disabled = !layouts.length;
+  $('layoutDel').disabled = layouts.length <= 1;
+}
+function switchLayout(id){
+  if(id === activeLayout) return;
+  const target = layouts.find(l => l.id === id);
+  if(!target){ renderLayoutSelect(); return; }
+  save(true);
+  cancelAnim();
+  activeLayout = id;
+  doc = normalizeDoc(clone(target.doc));
+  state.locks = new Set((target.locks || []).filter(validLockKey));
+  history.past = []; history.future = []; pendingSnap = null; updateHistoryButtons();
+  state.sel = null; state.multi.clear(); state.tab = 'details'; state.checks.clear(); state.tool = 'move';
+  inspector.hidden = true;
+  renderLayoutSelect();
+  applyEditingChrome();
+  renderAll();
+  save(true);
+  showToast(`Layout: ${target.name}`);
+}
+function newLayout(){
+  if(state.viewOnly || state.shared) return;
+  const raw = window.prompt('Name for the new layout (a copy of the current map):', 'Layout ' + (layouts.length + 1));
+  if(raw === null) return;
+  const name = raw.trim();
+  if(!name){ showToast('Give the layout a name'); return; }
+  if(layouts.some(l => l.name.toLowerCase() === name.toLowerCase())){ showToast('A layout with that name already exists'); return; }
+  let id = 'layout-' + Date.now().toString(36);
+  while(layouts.some(l => l.id === id)) id += 'x';
+  save(true); // keep the old layout's saved map separate from the new one
+  layouts.push({id, name, doc: clone(doc), locks: [...state.locks]});
+  activeLayout = id;
+  renderLayoutSelect();
+  save(true);
+  showToast(`Saved layout “${name}”`);
+}
+function renameLayout(){
+  if(state.viewOnly || state.shared) return;
+  const cur = layouts.find(l => l.id === activeLayout); if(!cur) return;
+  const raw = window.prompt('Rename layout:', cur.name);
+  if(raw === null) return;
+  const name = raw.trim();
+  if(!name){ showToast('Give the layout a name'); return; }
+  if(layouts.some(l => l.id !== cur.id && l.name.toLowerCase() === name.toLowerCase())){ showToast('A layout with that name already exists'); return; }
+  cur.name = name;
+  renderLayoutSelect();
+  save(true);
+  showToast(`Layout renamed to “${name}”`);
+}
+function deleteLayout(){
+  if(state.viewOnly || state.shared) return;
+  if(layouts.length <= 1){ showToast('Keep at least one layout'); return; }
+  const cur = layouts.find(l => l.id === activeLayout); if(!cur) return;
+  if(!window.confirm(`Delete layout “${cur.name}”? This cannot be undone.`)) return;
+  layouts = layouts.filter(l => l.id !== cur.id);
+  const next = layouts[0];
+  activeLayout = next.id;
+  doc = normalizeDoc(clone(next.doc));
+  state.locks = new Set((next.locks || []).filter(validLockKey));
+  history.past = []; history.future = []; pendingSnap = null; updateHistoryButtons();
+  state.sel = null; state.multi.clear(); state.tab = 'details'; state.checks.clear(); state.tool = 'move';
+  inspector.hidden = true;
+  renderLayoutSelect();
+  applyEditingChrome();
+  renderAll();
+  save(true);
+  showToast(`Deleted “${cur.name}” · now on “${next.name}”`);
+}
+
+/* ---------- Read-only view link ---------- */
+function b64urlEncode(bytes){
+  let s = '';
+  for(let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64urlDecode(str){
+  str = str.replace(/-/g, '+').replace(/_/g, '/');
+  while(str.length % 4) str += '=';
+  const bin = atob(str), out = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function encodeShare(){
+  const json = JSON.stringify({v:1, doc, locks:[...state.locks]});
+  if(typeof CompressionStream === 'function'){
+    try{
+      const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      const buf = await new Response(stream).arrayBuffer();
+      return 'z' + b64urlEncode(new Uint8Array(buf));
+    }catch(err){}
+  }
+  return 'j' + b64urlEncode(new TextEncoder().encode(json));
+}
+async function decodeShare(code){
+  if(!/^[zj][A-Za-z0-9_-]+$/.test(code)) throw new Error('bad code');
+  const bytes = b64urlDecode(code.slice(1));
+  let json;
+  if(code[0] === 'z'){
+    if(typeof DecompressionStream !== 'function') throw new Error('unsupported');
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    json = await new Response(stream).text();
+  } else {
+    json = new TextDecoder().decode(bytes);
+  }
+  const data = JSON.parse(json);
+  if(!data || data.v !== 1 || !data.doc || !Array.isArray(data.doc.nodes) || !Array.isArray(data.doc.groups)) throw new Error('bad payload');
+  return data;
+}
+async function copyShareLink(){
+  if(state.viewOnly || state.shared) return;
+  try{
+    save(true);
+    const code = await encodeShare();
+    const url = location.href.split('#')[0] + '#view=' + code;
+    const fileLink = location.protocol === 'file:';
+    let how = 'prompt';
+    if(navigator.clipboard && window.isSecureContext){
+      try{ await navigator.clipboard.writeText(url); how = 'copy'; }catch(err){}
+    }
+    if(how !== 'copy'){
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta); ta.select();
+      try{ if(document.execCommand('copy')) how = 'copy'; }catch(err){}
+      ta.remove();
+      if(how !== 'copy') window.prompt('Copy this read-only link:', url);
+    }
+    if(how === 'copy') showToast(fileLink ? 'Link copied · file links work only on this computer' : 'View-only link copied');
+    else showToast(fileLink ? 'Link shown · file links work only on this computer' : 'Link ready · copy it from the box');
+  }catch(err){
+    showToast('Could not make a view link');
+  }
+}
+function saveSharedCopy(){
+  if(!state.shared) return;
+  if(!window.confirm('Save this shared map to this browser? It replaces the map saved here.')) return;
+  state.shared = false;
+  state.viewOnly = false;
+  history.past = []; history.future = []; pendingSnap = null; updateHistoryButtons();
+  if(!layouts.length){
+    layouts = [{id:'default', name:'Shared map', doc, locks: [...state.locks]}];
+    activeLayout = 'default';
+  }
+  if(location.hash) window.history.replaceState(null, '', location.pathname + location.search);
+  applyEditingChrome();
+  renderLayoutSelect();
+  renderAll();
+  if(selNode() || selZone()) renderInspector();
+  save(true);
+  showToast('Shared map saved to this browser');
+}
+
+function exportMap(){
+  save(true);
+  const payload = {app:'tech-desk-map', v:3, exportedAt:new Date().toISOString(), doc, locks:[...state.locks], hidden:[...state.hidden], snap:state.snap,
+    layouts: layouts.map(l => ({id:l.id, name:l.name, doc:l.doc, locks:l.locks})), activeLayout};
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'tech-desk-map.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  showToast('Map exported as tech-desk-map.json');
+}
+function importMapFile(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try{ data = JSON.parse(String(reader.result)); }catch(err){ showToast('That file is not a valid map file'); return; }
+    const src = data && data.doc ? data.doc : data;
+    if(!src || !Array.isArray(src.nodes) || !Array.isArray(src.groups)){ showToast('That file is not a valid map file'); return; }
+    if(!window.confirm('Import this map file? It replaces the current map.')) return;
+    cancelAnim();
+    commit();
+    doc = normalizeDoc(src);
+    state.locks = new Set((Array.isArray(data.locks) ? data.locks : []).filter(validLockKey));
+    state.hidden = new Set((Array.isArray(data.hidden) ? data.hidden : []).filter(id => groupById(id)));
+    state.snap = !!data.snap;
+    const importedLayouts = data.layouts ? readLayouts(data.layouts) : [];
+    if(importedLayouts.length){
+      layouts = importedLayouts;
+      activeLayout = (data.activeLayout && layouts.some(l => l.id === data.activeLayout)) ? data.activeLayout : layouts[0].id;
+    }
+    initLayouts();
+    state.sel = null; state.multi.clear(); state.tab = 'details'; state.checks.clear(); state.diagTarget = null; state.tool = 'move';
+    inspector.hidden = true;
+    renderLayoutSelect();
+    applyEditingChrome();
+    renderAll();
+    save(true);
+    fitView(true);
+    showToast('Map imported');
+  };
+  reader.onerror = () => showToast('Could not read that file');
+  reader.readAsText(file);
+}
+
+/* =========================================================
+   INIT + EVENTS
+   ========================================================= */
+async function init(){
+  let sharedData = null;
+  const m = /[#&]view=([^&]+)/.exec(location.hash);
+  if(m){
+    try{
+      const data = await decodeShare(m[1]);
+      sharedData = {doc:normalizeDoc(data.doc), locks:Array.isArray(data.locks) ? data.locks : []};
+    }catch(err){
+      try{ window.history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+      setTimeout(() => showToast('That share link could not be read'), 350);
+    }
+  }
+  if(sharedData){
+    doc = sharedData.doc;
+    state.locks = new Set(sharedData.locks.filter(validLockKey));
+    state.shared = true; state.viewOnly = true; state.editing = false;
+    state.hidden.clear(); state.hasView = false;
+    layouts = []; activeLayout = '';
+  } else {
+    loadSaved();
+    initLayouts();
+  }
+  applyEditingChrome();
+  renderAll();
+  renderLayoutSelect();
+  applyView();
+  requestAnimationFrame(() => {
+    if(!state.hasView){ fitView(false); state.hasView = true; }
+    applyView();
+  });
+
+  // top bar + edit bar
+  $('editToggle').addEventListener('click', () => setEditing(!state.editing));
+  $('viewOnlyBtn').addEventListener('click', () => setViewOnly(false));
+  $('viewOnlyLink').addEventListener('click', () => setViewOnly(true));
+  $('saveCopy').addEventListener('click', saveSharedCopy);
+  $('toolMove').addEventListener('click', () => setTool('move'));
+  $('toolSelect').addEventListener('click', () => setTool('select'));
+  $('layoutSel').addEventListener('change', e => switchLayout(e.target.value));
+  $('layoutNew').addEventListener('click', newLayout);
+  $('layoutRename').addEventListener('click', renameLayout);
+  $('layoutDel').addEventListener('click', deleteLayout);
+  $('shareBtn').addEventListener('click', copyShareLink);
+  $('addDevice').addEventListener('click', addDevice);
+  $('addZone').addEventListener('click', addZone);
+  $('addGroupBtn').addEventListener('click', addGroup);
+  $('addGroup').addEventListener('click', addGroup);
+  $('undoBtn').addEventListener('click', undo);
+  $('redoBtn').addEventListener('click', redo);
+  $('snapBtn').addEventListener('click', () => {
+    state.snap = !state.snap;
+    applyEditingChrome();
+    save(true);
+    showToast(state.snap ? 'Snap on · 10 px grid' : 'Snap off');
+  });
+  $('exportBtn').addEventListener('click', exportMap);
+  $('importBtn').addEventListener('click', () => { const f = $('importFile'); f.value = ''; f.click(); });
+  $('importFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if(f) importMapFile(f);
+  });
+
+  // zoom controls
+  $('zoomIn').addEventListener('click', () => zoomCentre(1.2));
+  $('zoomOut').addEventListener('click', () => zoomCentre(0.83));
+  $('fitView').addEventListener('click', () => fitView(true));
+  $('zoomLabel').addEventListener('click', () => { cancelAnim(); const r = canvas.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1 / state.view.k); });
+
+  // sidebar
+  $('showAll').addEventListener('click', () => {
+    state.hidden.clear(); applyVisibility(); drawWires(); save();
+    if(state.editing) renderSidebar();
+  });
+  $('hideAll').addEventListener('click', () => {
+    if(state.editing){ showToast('Groups stay visible in edit mode'); return; }
+    state.hidden = new Set(doc.groups.map(g => g.id));
+    applyVisibility(); drawWires(); save();
+  });
+  $('problemList').addEventListener('click', e => {
+    const b = e.target.closest('[data-sym]'); if(!b) return;
+    const s = doc.symptoms[+b.dataset.sym]; if(!s) return;
+    const n = nodeById(s.node);
+    if(!n){ showToast('That device is no longer on the map'); return; }
+    if(state.editing) setEditing(false);
+    if(state.hidden.has(n.group)){ state.hidden.delete(n.group); applyVisibility(); renderSidebar(); drawWires(); }
+    state.tab = 'diag';
+    selectNode(n.id, {tab:'diag', section:s.section, focus:true, focusPanel:true});
+  });
+  $('resetMap').addEventListener('click', () => {
+    if(state.viewOnly || state.shared) return;
+    if(!window.confirm('Reset the map to the original layout? You can undo this once with Ctrl+Z.')) return;
+    cancelAnim();
+    commit();
+    doc = makeDefaultDoc();
+    state.locks.clear(); state.hidden.clear(); state.checks.clear();
+    state.sel = null; state.multi.clear(); state.tab = 'details'; state.diagTarget = null;
+    inspector.hidden = true;
+    renderAll();
+    save(true);
+    fitView(true);
+    showToast('Map reset to the original layout');
+  });
+  const sidebar = $('sidebar'), sideToggle = $('sideToggle');
+  const closeSidebar = () => { sidebar.classList.remove('open'); sideToggle.setAttribute('aria-expanded', 'false'); };
+  sideToggle.addEventListener('click', () => {
+    const open = sidebar.classList.toggle('open');
+    sideToggle.setAttribute('aria-expanded', String(open));
+  });
+  canvas.addEventListener('pointerdown', () => { if(sidebar.classList.contains('open')) closeSidebar(); });
+
+  // inspector
+  $('inspClose').addEventListener('click', deselect);
+  $('lockBtn').addEventListener('click', () => {
+    const z = selZone(), n = selNode();
+    if(z){ commit(); setLock('zone:' + z.id, !state.locks.has('zone:' + z.id)); }
+    else if(n){
+      if(!state.locks.has(n.id) && n.zone && state.locks.has('zone:' + n.zone)){
+        const zn = zoneById(n.zone);
+        showToast(`${n.name} is locked with ${zn ? zn.name : 'its location'} · unlock the location first`);
+        return;
+      }
+      commit(); setLock(n.id, !state.locks.has(n.id));
+    }
+  });
+  inspTabs.addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]'); if(!b) return;
+    setTab(b.dataset.tab);
+  });
+  inspTabs.addEventListener('keydown', e => {
+    if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const tabs = [...inspTabs.querySelectorAll('[data-tab]')];
+    const i = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+    const j = clamp(i + (e.key === 'ArrowRight' ? 1 : -1), 0, tabs.length - 1);
+    if(tabs[j] && j !== i){ setTab(tabs[j].dataset.tab); tabs[j].focus(); e.preventDefault(); }
+  });
+
+  // keyboard selection on cards
+  nodesEl.addEventListener('keydown', e => {
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    if(e.key === ' ' && state.editing && state.tool === 'select') return; // Space pans in Select mode
+    const el = e.target.closest('.node'); if(!el) return;
+    e.preventDefault();
+    selectNode(el.dataset.node, {focusPanel:true});
+  });
+
+  // global keyboard
+  document.addEventListener('keydown', e => {
+    const inField = !!(e.target.closest && e.target.closest('input, textarea, select'));
+    const mod = e.ctrlKey || e.metaKey;
+    if(mod && !e.altKey && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')){
+      if(inField) return;
+      e.preventDefault();
+      if(e.key === 'y' || e.key === 'Y' || e.shiftKey) redo(); else undo();
+      return;
+    }
+    if(e.key === 'Escape'){
+      if(inField && document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      else if(state.sel || state.multi.size) deselect();
+      else closeSidebar();
+      return;
+    }
+    if(e.key === ' ' && state.editing && state.tool === 'select' && !inField && !mod){
+      const ae = document.activeElement;
+      const okFocus = !ae || ae === document.body || ae === canvas
+        || (ae.closest && (ae.closest('.node') || ae.id === 'toolMove' || ae.id === 'toolSelect'));
+      if(okFocus){ spaceHeld = true; e.preventDefault(); return; }
+    }
+    if(inField || mod) return;
+    if(e.key === '0' || e.key === 'f' || e.key === 'F'){
+      if(document.activeElement && document.activeElement.closest && document.activeElement.closest('.node')) return;
+      fitView(true);
+    } else if(e.key === '+' || e.key === '='){ zoomCentre(1.2); }
+    else if(e.key === '-'){ zoomCentre(0.83); }
+    else if(e.key === 'e' || e.key === 'E'){ setEditing(!state.editing); }
+  });
+  document.addEventListener('keyup', e => { if(e.key === ' ') spaceHeld = false; });
+  window.addEventListener('blur', () => { spaceHeld = false; });
+  // a shared link opened in this same tab only changes the hash, so reload to enter view-only mode
+  window.addEventListener('hashchange', () => { if(/[#&]view=/.test(location.hash)) location.reload(); });
+
+  // sanity check for problem list targets (silent in normal use)
+  doc.symptoms.forEach(s => {
+    const n = nodeById(s.node);
+    if(!n || !n.diag || !n.diag.some(d => d.title === s.section)) console.warn('Symptom target missing:', s.label);
+  });
+  window.addEventListener('resize', () => save());
+}
+
+init();
+})();
+</script>
+</body>
+</html>

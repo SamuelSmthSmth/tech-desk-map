@@ -171,6 +171,12 @@
   .view-toggle:hover{background:var(--panel-2); color:var(--ink)}
   .view-toggle.on{background:var(--net); border-color:var(--net); color:#0c1a17}
   .view-toggle .vo-s{display:none}
+  #savePageBtn{display:none; height:32px; padding:0 12px; background:rgba(245,181,68,.1); border:1px solid rgba(245,181,68,.45);
+               border-radius:9px; color:var(--amber); font:600 12px/1 var(--mono); cursor:pointer; white-space:nowrap}
+  body.editing #savePageBtn{display:inline-flex; align-items:center}
+  #savePageBtn:hover{background:rgba(245,181,68,.18)}
+  #savePageBtn:disabled{opacity:.5; cursor:default}
+  #savePageBtn .sp-s{display:none}
   .shared-badge{display:inline-flex; align-items:center; height:32px; padding:0 11px; border-radius:9px; border:1px solid rgba(79,214,184,.4);
                 background:rgba(79,214,184,.08); color:var(--net); font:600 11px/1 var(--mono); white-space:nowrap}
   .editbar{flex:none; display:flex; align-items:center; gap:6px; padding:7px 14px; background:#0f1828; border-bottom:1px solid var(--line);
@@ -354,6 +360,8 @@
   }
   @media (max-width:620px){
     .brand-sub{display:none}
+    body.editing .brand-name{display:none}
+    body.editing .topbar{gap:8px; padding:0 12px}
     .hint{display:none}
     .fact{grid-template-columns:86px 1fr}
     .io-row{grid-template-columns:92px 1fr}
@@ -362,10 +370,27 @@
   @media (max-width:460px){
     .brand-name{display:none}
     .edit-toggle{padding:0 9px}
+    #savePageBtn{padding:0 9px}
     .view-toggle .vo-l{display:none}
     .view-toggle .vo-s{display:inline}
     #zoomLabel{min-width:44px}
     .zoom-cluster button{padding:0 8px}
+  }
+  @media (max-width:430px){
+    #savePageBtn .sp-l{display:none}
+    #savePageBtn .sp-s{display:inline}
+    .topbar{gap:8px; padding:0 12px}
+    body.editing .topbar{gap:8px; padding:0 12px}
+    .top-actions{gap:6px}
+  }
+  @media (max-width:360px){
+    .brand-mark{display:none}
+    .topbar{gap:6px; padding:0 10px}
+    body.editing .topbar{gap:6px; padding:0 10px}
+    .top-actions{gap:5px}
+    #savePageBtn{padding:0 8px}
+    .zoom-cluster button{padding:0 6px}
+    #zoomLabel{min-width:40px}
   }
   @media (prefers-reduced-motion:reduce){
     *{transition:none !important; animation:none !important}
@@ -386,6 +411,7 @@
       <button class="ebtn accent" id="saveCopy" type="button" hidden title="Save this shared map to this browser so you can edit it">Save a copy</button>
       <button class="view-toggle" id="viewOnlyBtn" type="button" aria-pressed="false" title="Leave view-only mode" hidden><span class="vo-l">View only</span><span class="vo-s">View</span></button>
       <button class="edit-toggle" id="editToggle" type="button" aria-pressed="false" title="Turn on editing (E)">Edit</button>
+      <button id="savePageBtn" type="button" title="Download this page with the current map built in. Upload it to GitHub to replace site/index.html on main (name it index.html)."><span class="sp-l">Save page</span><span class="sp-s">Save</span></button>
       <div class="zoom-cluster" role="group" aria-label="Map zoom">
         <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out (−)">−</button>
         <button type="button" id="zoomLabel" title="Zoom to 100%">100%</button>
@@ -488,6 +514,7 @@
   </div>
 </div>
 
+<script id="bakedMap" type="application/json">null</script>
 <script>
 (function(){
 'use strict';
@@ -1169,6 +1196,13 @@ const DEFAULT_SYMPTOMS = [
    STATE + HELPERS
    ========================================================= */
 const STORE_KEY = 'techdesk-map-v1';
+const BAKED = (() => {
+  try{
+    const el = document.getElementById('bakedMap');
+    const b = el ? JSON.parse(el.textContent || 'null') : null;
+    return b && b.v === 3 && typeof b.rev === 'string' && b.rev && b.doc && Array.isArray(b.doc.nodes) && Array.isArray(b.doc.groups) ? b : null;
+  }catch(err){ return null; }
+})();
 const $ = id => document.getElementById(id);
 const canvas = $('canvas'), world = $('world');
 const inspector = $('inspector'), inspBody = $('inspBody'), inspTabs = $('inspTabs');
@@ -1180,6 +1214,7 @@ const GROUP_COLORS = [['audio','Amber'],['coral','Coral'],['video','Blue'],['net
 const KINDS = [['audio','Audio (amber)'],['video','Video (blue)'],['net','Network (teal)'],['light','Lighting (violet)']];
 
 function makeDefaultDoc(){
+  if(BAKED) return normalizeDoc(clone(BAKED.doc));
   const d = clone({groups:DEFAULT_GROUPS, zones:DEFAULT_ZONES, nodes:DEFAULT_NODES, edges:DEFAULT_EDGES, symptoms:DEFAULT_SYMPTOMS});
   d.zones.forEach(z => { z.tone = z.id === 'stage' ? 'amber' : z.id === 'foh' ? 'blue' : z.id === 'desk' ? 'teal' : 'slate'; });
   d.nodes.forEach(n => { const z = zoneContaining(d.zones, n.x + n.w / 2, n.y + n.h / 2); n.zone = z ? z.id : null; });
@@ -1369,11 +1404,52 @@ function initLayouts(){
   }
   if(!layouts.some(l => l.id === activeLayout)) activeLayout = layouts[0].id;
 }
+let bakedSig = '', staleMsg = '';
+function stateSig(){
+  return JSON.stringify({
+    locks: [...state.locks].slice().sort(),
+    layouts: layouts.map(l => ({id:l.id, name:l.name, doc:normalizeDoc(l.doc), locks:(Array.isArray(l.locks) ? l.locks : []).slice().sort()}))
+  });
+}
+function bakedDirty(){
+  if(!BAKED) return false;
+  try{ return stateSig() !== bakedSig; }catch(err){ return true; }
+}
+function keepOldLocalEdits(s){
+  if(!s || s.dirty !== true) return false;
+  try{
+    const out = [];
+    const sigOf = (d, locks) => JSON.stringify({doc:normalizeDoc(d), locks:(Array.isArray(locks) ? locks.map(String) : []).slice().sort()});
+    const seen = new Set(layouts.map(l => sigOf(l.doc, l.locks)));
+    const src = (Array.isArray(s.layouts) && s.layouts.length) ? s.layouts : [{name:'Local edits before update', doc:s.doc, locks:s.locks}];
+    src.forEach((l, i) => {
+      if(!l || !l.doc) return;
+      let od;
+      try{ od = normalizeDoc(l.doc); }catch(err){ return; }
+      const rawLocks = Array.isArray(l.locks) ? l.locks : (l.id === s.activeLayout && Array.isArray(s.locks) ? s.locks : []);
+      const locks = rawLocks.map(String).filter(k => k.startsWith('zone:') ? od.zones.some(z => z.id === k.slice(5)) : od.nodes.some(nd => nd.id === k));
+      const sig = sigOf(od, locks);
+      if(seen.has(sig)) return;
+      seen.add(sig);
+      let name = l.id === s.activeLayout ? 'Local edits before update' : String(l.name || 'Local edits before update');
+      if(layouts.some(x => x.name === name) || out.some(x => x.name === name)) name += ' (local copy)';
+      let id = 'local-old-' + (i + 1), n = 2;
+      while(layouts.some(x => x.id === id) || out.some(x => x.id === id)) id = 'local-old-' + (i + 1) + '-' + (n++);
+      out.push({id, name, doc:od, locks});
+    });
+    out.forEach(l => layouts.push(l));
+    return out.length > 0;
+  }catch(err){ return false; }
+}
 function loadSaved(){
   try{
     const raw = localStorage.getItem(STORE_KEY);
     if(!raw) return;
     const s = JSON.parse(raw);
+    if(BAKED && s && s.rev !== BAKED.rev){
+      staleMsg = keepOldLocalEdits(s) ? 'New map loaded · old local edits kept as a layout' : 'Map updated to the newest published version';
+      return;
+    }
     if((s.v === 2 || s.v === 3) && s.doc){
       doc = normalizeDoc(s.doc);
       state.locks = new Set(Array.isArray(s.locks) ? s.locks.filter(validLockKey) : []);
@@ -1408,7 +1484,8 @@ function save(now){
     if(al){ al.doc = clone(doc); al.locks = [...state.locks]; }
     try{
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        v:3, vw:window.innerWidth, doc, locks:[...state.locks], hidden:[...state.hidden], view:state.view, snap:state.snap,
+        v:3, vw:window.innerWidth, rev: BAKED ? BAKED.rev : '', dirty: bakedDirty(),
+        doc, locks:[...state.locks], hidden:[...state.hidden], view:state.view, snap:state.snap,
         layouts, activeLayout, viewOnly:state.viewOnly
       }));
     }catch(err){}
@@ -3229,6 +3306,41 @@ function saveSharedCopy(){
   showToast('Shared map saved to this browser');
 }
 
+async function savePage(){
+  if(!state.editing || state.viewOnly || state.shared) return;
+  const btn = $('savePageBtn');
+  if(btn) btn.disabled = true;
+  try{
+    if(location.protocol === 'file:') throw new Error('local file');
+    const res = await fetch(location.href.split('#')[0], {cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const src = await res.text();
+    const re = /<script id="bakedMap" type="application\/json">[\s\S]*?<\/script>/;
+    if(!re.test(src)) throw new Error('page marker missing');
+    save(true);
+    const payload = {
+      v:3, rev: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      doc, locks:[...state.locks],
+      layouts: layouts.map(l => ({id:l.id, name:l.name, doc:l.doc, locks:l.locks})),
+      activeLayout
+    };
+    const json = JSON.stringify(payload).replace(/</g, '\\u003c');
+    const open = '<' + 'script id="bakedMap" type="application/json">', close = '<' + '/script>';
+    const out = src.replace(re, () => open + json + close);
+    const blob = new Blob([out], {type:'text/html'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'index.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast('Page saved · upload index.html to GitHub');
+  }catch(err){
+    showToast('Could not save · use the live site');
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+
 function exportMap(){
   save(true);
   const payload = {app:'tech-desk-map', v:3, exportedAt:new Date().toISOString(), doc, locks:[...state.locks], hidden:[...state.hidden], snap:state.snap,
@@ -3296,6 +3408,14 @@ async function init(){
     state.hidden.clear(); state.hasView = false;
     layouts = []; activeLayout = '';
   } else {
+    if(BAKED){
+      state.locks = new Set((Array.isArray(BAKED.locks) ? BAKED.locks : []).map(String).filter(validLockKey));
+      layouts = readLayouts(BAKED.layouts || []);
+      activeLayout = (BAKED.activeLayout && layouts.some(l => l.id === BAKED.activeLayout)) ? BAKED.activeLayout : 'default';
+      if(!layouts.length) layouts = [{id:'default', name:'Default', doc: clone(doc), locks: [...state.locks]}];
+      if(!layouts.some(l => l.id === activeLayout)) activeLayout = layouts[0].id;
+      bakedSig = stateSig();
+    }
     loadSaved();
     initLayouts();
   }
@@ -3307,9 +3427,11 @@ async function init(){
     if(!state.hasView){ fitView(false); state.hasView = true; }
     applyView();
   });
+  if(staleMsg) setTimeout(() => showToast(staleMsg), 350);
 
   // top bar + edit bar
   $('editToggle').addEventListener('click', () => setEditing(!state.editing));
+  $('savePageBtn').addEventListener('click', savePage);
   $('viewOnlyBtn').addEventListener('click', () => setViewOnly(false));
   $('viewOnlyLink').addEventListener('click', () => setViewOnly(true));
   $('saveCopy').addEventListener('click', saveSharedCopy);

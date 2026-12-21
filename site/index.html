@@ -14,6 +14,8 @@
     --sans:"Adwaita Sans","Aptos","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
     --mono:"Hack","JetBrains Mono","Cascadia Mono","SFMono-Regular",Menlo,Consolas,monospace;
     --display:"Fantasque Sans Mono","JetBrains Mono","Cascadia Mono",ui-monospace,monospace;
+    --ease-out:cubic-bezier(.16,1,.3,1);
+    --ease-spring:cubic-bezier(.34,1.38,.64,1);
   }
   *{box-sizing:border-box; scrollbar-width:thin; scrollbar-color:#31435f transparent}
   [hidden]{display:none !important}
@@ -157,9 +159,9 @@
         text-align:left; background:var(--card); border:1px solid var(--line); border-radius:10px; color:var(--ink);
         cursor:grab; user-select:none; touch-action:none;
         box-shadow:0 8px 18px -12px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.035);
-        transition:border-color .12s, background .12s, box-shadow .12s}
+        transition:border-color .18s var(--ease-out), background-color .18s var(--ease-out), box-shadow .22s var(--ease-out), transform .18s var(--ease-out), opacity .22s ease}
   .node::before{content:""; position:absolute; left:0; top:9px; bottom:9px; width:3px; border-radius:0 2px 2px 0; background:var(--c); opacity:.9}
-  .node:hover{border-color:#3a4f70; background:var(--card-2)}
+  .node:hover{border-color:#3a4f70; background:var(--card-2); transform:translateY(-1.5px)}
   .node.selected{border-color:var(--c); background:var(--card-2); box-shadow:0 0 0 1.5px var(--c), 0 12px 26px -12px rgba(0,0,0,.9); z-index:3}
   .node.pulse{animation:nodePulse 1.6s ease-out}
   @keyframes nodePulse{0%{box-shadow:0 0 0 2px var(--amber), 0 0 0 10px rgba(245,181,68,.4)} 100%{box-shadow:0 0 0 2px rgba(245,181,68,0), 0 0 0 18px rgba(245,181,68,0)}}
@@ -300,9 +302,9 @@
            box-shadow:0 0 0 1px rgba(245,181,68,.18)}
   .empty-note{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px;
               color:var(--muted); font-size:15px; pointer-events:none; z-index:4}
-  .toast{position:absolute; left:50%; bottom:58px; transform:translate(-50%, 8px); background:#1b2940; border:1px solid #33496b; color:var(--ink);
-         font:600 12px/1.3 var(--mono); padding:9px 14px; border-radius:99px; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:40; white-space:nowrap}
-  .toast.show{opacity:1; transform:translate(-50%, 0)}
+  .toast{position:absolute; left:50%; bottom:58px; transform:translate(-50%, 12px) scale(.94); background:#1b2940; border:1px solid #33496b; color:var(--ink);
+         font:600 12px/1.3 var(--mono); padding:9px 14px; border-radius:99px; opacity:0; pointer-events:none; transition:opacity .22s ease, transform .34s var(--ease-spring); z-index:40; white-space:nowrap; box-shadow:0 10px 26px -14px rgba(0,0,0,.9)}
+  .toast.show{opacity:1; transform:translate(-50%, 0) scale(1)}
 
   /* ---------- Inspector ---------- */
   .inspector{position:absolute; top:14px; right:14px; bottom:14px; width:392px; max-width:calc(100% - 28px); display:flex; flex-direction:column;
@@ -464,7 +466,7 @@
 
   /* ---------- Guide (step-by-step fix) ---------- */
   .guide-bar{height:5px; background:var(--panel-2); border-radius:99px; overflow:hidden; margin:2px 0 14px}
-  .guide-bar i{display:block; height:100%; background:var(--net); border-radius:99px; transition:width .2s}
+  .guide-bar i{display:block; height:100%; background:var(--net); border-radius:99px; transition:width .5s var(--ease-out); position:relative; overflow:hidden}
   .guide-meta{display:flex; justify-content:space-between; align-items:center; font:600 10px/1.3 var(--mono); text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:10px}
   .guide-step{font:600 17px/1.45 var(--sans); letter-spacing:-.01em; color:var(--ink); margin:0 0 18px; padding:14px 15px; background:var(--panel); border:1px solid var(--line-soft); border-radius:12px}
   .guide-actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
@@ -523,7 +525,7 @@
   @media (max-width:900px){
     .side-toggle{display:inline-flex}
     .brand-sub{display:none}
-    .sidebar{position:absolute; top:0; left:0; bottom:0; transform:translateX(-102%); transition:transform .2s ease; box-shadow:26px 0 60px -24px rgba(0,0,0,.8)}
+    .sidebar{position:absolute; top:0; left:0; bottom:0; transform:translateX(-102%); transition:transform .3s var(--ease-out), box-shadow .3s ease; box-shadow:26px 0 60px -24px rgba(0,0,0,.8)}
     .sidebar.open{transform:none}
     .inspector{position:fixed; top:auto; left:8px; right:8px; bottom:8px; width:auto; max-width:none; max-height:70dvh; border-radius:16px}
     .trace-bar{max-width:calc(100% - 28px)}
@@ -569,6 +571,161 @@
     #savePageBtn{padding:0 8px}
     .zoom-cluster button{padding:0 6px}
     #zoomLabel{min-width:40px}
+  }
+  /* ---------- Motion (fast ease-out moves, soft glow, staged lists) ---------- */
+  @keyframes riseIn{from{opacity:0; transform:translateY(7px)} to{opacity:1; transform:none}}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  @keyframes fadeIn{from{opacity:0} to{opacity:1}}
+  @keyframes cardIn{from{opacity:0; transform:translateY(10px) scale(.94)} to{opacity:1; transform:none}}
+  @keyframes zoneIn{from{opacity:0} to{opacity:1}}
+  @keyframes panelIn{from{opacity:0; transform:translateX(20px) scale(.985)} to{opacity:1; transform:none}}
+  @keyframes panelUp{from{opacity:0; transform:translateY(26px) scale(.98)} to{opacity:1; transform:none}}
+  @keyframes modalFade{from{opacity:0} to{opacity:1}}
+  @keyframes modalPop{from{opacity:0; transform:translateY(14px) scale(.94)} to{opacity:1; transform:none}}
+  @keyframes popIn{from{opacity:0; transform:translateY(8px) scale(.95)} to{opacity:1; transform:none}}
+  @keyframes hintIn{from{opacity:0; transform:translateY(-10px) scale(.97)} to{opacity:1; transform:none}}
+  @keyframes barIn{from{opacity:0; transform:translateY(-10px)} to{opacity:1; transform:none}}
+  @keyframes qrIn{from{opacity:0; transform:scale(.9)} to{opacity:1; transform:none}}
+  @keyframes stepNext{from{opacity:0; transform:translateX(18px)} to{opacity:1; transform:none}}
+  @keyframes stepPrev{from{opacity:0; transform:translateX(-18px)} to{opacity:1; transform:none}}
+  @keyframes tickIn{from{opacity:0; transform:rotate(42deg) scale(.2)} to{opacity:1; transform:rotate(42deg) scale(1)}}
+  @keyframes doneIn{from{opacity:0; transform:scale(.35)} to{opacity:1; transform:scale(1)}}
+  @keyframes liveDot{0%,100%{opacity:.55; box-shadow:0 0 0 0 rgba(255,140,120,0)} 50%{opacity:1; box-shadow:0 0 8px 1px rgba(255,140,120,.55)}}
+  @keyframes traceDot{0%,100%{opacity:.5; box-shadow:0 0 0 0 rgba(245,181,68,0)} 50%{opacity:1; box-shadow:0 0 9px 1px rgba(245,181,68,.6)}}
+  @keyframes markGlow{0%,100%{box-shadow:0 0 0 0 rgba(245,181,68,0)} 50%{box-shadow:0 0 16px 1px rgba(245,181,68,.38)}}
+  @keyframes barShine{0%{transform:translateX(-110%)} 55%,100%{transform:translateX(240%)}}
+  @keyframes startGlow{0%,100%{filter:drop-shadow(0 0 2px rgba(245,181,68,.2))} 50%{filter:drop-shadow(0 0 9px rgba(245,181,68,.55))}}
+
+  /* Boot-in: cards and wires cascade once as the map opens */
+  body.intro .zone{animation:zoneIn .55s var(--ease-out) backwards}
+  body.intro .wires{animation:fadeIn .7s ease backwards .1s}
+  body.intro .node{animation:cardIn .52s var(--ease-out) backwards; animation-delay:calc(var(--i, 0) * 12ms)}
+
+  /* Top bar */
+  .topbar{transition:border-color .25s ease, box-shadow .25s ease}
+  body.editing .topbar{border-bottom-color:rgba(245,181,68,.32); box-shadow:0 1px 0 rgba(245,181,68,.08)}
+  .brand-mark{animation:markGlow 5.5s ease-in-out infinite}
+  .dirty-badge::before{animation:liveDot 1.9s ease-in-out infinite}
+
+  /* Buttons and fields: quick colour moves, press down, hover sheen */
+  .edit-toggle, .view-toggle, #savePageBtn, .tool-btn, .mini-btn, .ebtn, .help-btn, .side-toggle, .zoom-cluster button,
+  .iconbtn, .xbtn, .linkbtn, .grp-only, .search-clear, .check-go, .add-group-btn, .zone-dev, .insp-tab, .linkrow{
+    transition:background-color .18s ease, background-position .55s var(--ease-out), border-color .18s ease, color .14s ease,
+               box-shadow .22s var(--ease-out), opacity .18s ease, transform .14s var(--ease-out)
+  }
+  .edit-toggle, .view-toggle, #savePageBtn, .tool-btn, .mini-btn, .ebtn, .help-btn, .side-toggle, .zoom-cluster button{
+    background-image:linear-gradient(108deg, transparent 36%, rgba(255,255,255,.16) 50%, transparent 64%);
+    background-size:260% 100%; background-repeat:no-repeat; background-position:145% 0
+  }
+  .edit-toggle:hover, .view-toggle:hover, #savePageBtn:hover, .tool-btn:hover, .mini-btn:hover, .ebtn:hover, .help-btn:hover,
+  .side-toggle:hover, .zoom-cluster button:hover{background-position:-45% 0}
+  .edit-toggle:active, .view-toggle:active, #savePageBtn:active, .tool-btn:active, .mini-btn:active, .ebtn:active, .help-btn:active,
+  .side-toggle:active, .zoom-cluster button:active, .iconbtn:active, .xbtn:active, .search-clear:active, .grp-only:active,
+  .check-go:active, .add-group-btn:active, .zone-dev:active{transform:translateY(1px) scale(.96)}
+  .edit-toggle.on{box-shadow:0 0 20px -6px rgba(245,181,68,.65)}
+  .view-toggle.on{box-shadow:0 0 20px -6px rgba(79,214,184,.55)}
+  .help-btn:hover{transform:translateY(-1px) scale(1.05)}
+  .help-btn:active{transform:translateY(0) scale(.94)}
+  .mini-btn:hover, .tool-btn:hover, .ebtn:hover, .help-btn:hover, .side-toggle:hover{box-shadow:0 4px 14px -8px rgba(0,0,0,.9)}
+  .modal-close:hover, .publish-hint .xbtn:hover, .wire-pop .wp-x:hover{transform:rotate(90deg)}
+  .linkrow:hover{transform:translateY(-1px)}
+  .linkrow:active{transform:translateY(0) scale(.99)}
+  button:focus-visible, a:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+  .search-wrap input, .field input, .field select, .field textarea, .fact-edit input, .io-edit-row input, .wire-grid input, .wire-grid select,
+  .diag-edit input, .diag-step-edit textarea, .wire-add input, .wire-add select, .grp-color, .grp-name-input, .ebar-sel{
+    transition:border-color .18s ease, box-shadow .2s ease, background-color .18s ease
+  }
+  .search-wrap input:focus, .field input:focus, .field select:focus, .field textarea:focus, .fact-edit input:focus, .io-edit-row input:focus,
+  .wire-grid input:focus, .wire-grid select:focus, .diag-edit input:focus, .diag-step-edit textarea:focus, .wire-add input:focus, .wire-add select:focus,
+  .grp-color:focus, .grp-name-input:focus, .ebar-sel:focus{box-shadow:0 0 0 3px rgba(245,181,68,.15)}
+
+  /* Sidebar: sections settle in, rows slide on hover, switches spring */
+  .side-scroll > .side-sec{animation:riseIn .42s var(--ease-out) backwards}
+  .side-scroll > .side-sec:nth-child(2){animation-delay:50ms}
+  .side-scroll > .side-sec:nth-child(3){animation-delay:90ms}
+  .side-scroll > .side-sec:nth-child(4){animation-delay:130ms}
+  .side-scroll > .side-sec:nth-child(5){animation-delay:170ms}
+  .group-row{transition:background-color .18s ease, transform .18s var(--ease-out)}
+  .group-row::before{content:""; position:absolute; left:0; top:24%; bottom:24%; width:2px; border-radius:2px; background:var(--g, var(--amber));
+                     opacity:0; transform:scaleY(.4); transition:opacity .18s ease, transform .22s var(--ease-out)}
+  .group-row:hover::before{opacity:1; transform:scaleY(1)}
+  .group-row.edit::before{display:none}
+  .group-row:hover{transform:translateX(2px)}
+  .group-row.edit:hover{transform:none}
+  .grp-sw{transition:background-color .22s ease}
+  .grp-sw::after{transition:left .26s var(--ease-spring), background-color .22s ease}
+  .grp-only{animation:fadeIn .14s ease backwards}
+  .linkbtn:hover{color:#ffd27d}
+  .problem-row, .pin-item, .check-row, .search-row, .phone-row{transition:background-color .16s ease, color .16s ease, transform .18s var(--ease-out), box-shadow .18s ease}
+  .problem-row, .search-row, .pin-item, .phone-row{animation:riseIn .28s var(--ease-out) backwards; animation-delay:calc(var(--i, 0) * 22ms)}
+  .search-row{animation-duration:.22s; animation-delay:calc(var(--i, 0) * 14ms)}
+  .search-results{overflow-x:hidden}
+  .problem-row:hover, .pin-item:hover, .phone-row:hover{transform:translateX(3px)}
+  .problem-row::before{transition:transform .2s var(--ease-out), box-shadow .2s ease}
+  .problem-row:hover::before{transform:rotate(45deg) scale(1.15); box-shadow:0 0 8px rgba(255,140,120,.7)}
+  .problem-row .chev, .phone-row .chev{transition:transform .18s var(--ease-out), color .16s ease}
+  .problem-row:hover .chev, .phone-row:hover .chev{transform:translateX(2px); color:var(--amber)}
+  .search-row:hover, .search-row.active{box-shadow:inset 2px 0 0 var(--c, var(--amber))}
+  .search-empty{animation:fadeIn .2s ease backwards}
+  .check-row{animation:riseIn .32s var(--ease-out) backwards; animation-delay:calc(var(--i, 0) * 22ms)}
+  .pin-row{animation:riseIn .26s var(--ease-out) backwards; animation-delay:calc(var(--i, 0) * 28ms)}
+  .step{transition:background-color .16s ease, color .16s ease}
+  .step:hover{background:rgba(255,255,255,.035)}
+  .check-main input, .step input{transition:border-color .18s ease, background-color .18s ease, box-shadow .2s ease, transform .14s var(--ease-out)}
+  .check-main input:hover, .step input:hover{border-color:#58708f}
+  .check-main input:checked, .step input:checked{box-shadow:0 0 0 3px rgba(79,214,184,.13)}
+  .check-main:active input, .step:active input{transform:scale(.88)}
+  .check-main input:checked::after, .step input:checked::after{animation:tickIn .26s var(--ease-spring) backwards}
+
+  /* Map */
+  .zone{transition:border-color .2s ease, background-color .2s ease, box-shadow .24s var(--ease-out), opacity .22s ease}
+  body.editing .zone:hover{box-shadow:0 10px 26px -20px rgba(0,0,0,.85)}
+  .zone.selected{box-shadow:0 0 22px -9px var(--zc)}
+  .zone.drop-target{box-shadow:0 0 0 2px var(--zc), 0 0 22px -6px var(--zc)}
+  body.editing .zone.dragging{border-color:var(--zc); box-shadow:0 16px 34px -20px rgba(0,0,0,.9)}
+  .zone-handle, .node-resize{transition:border-color .16s ease, box-shadow .2s var(--ease-out), transform .16s var(--ease-out)}
+  .zone-handle:hover, .node-resize:hover{transform:scale(1.1); box-shadow:0 0 12px -2px var(--zc, var(--c))}
+  .zone-handle:active, .node-resize:active{transform:scale(.94)}
+  .edge{transition:opacity .22s ease}
+  .edge path{transition:stroke-width .2s var(--ease-out), filter .25s ease}
+  .edge .wlabel{transition:opacity .2s ease}
+  .canvas.tracing .edge.on path:not(.wire-hit), .canvas.has-wire .edge.sel path:not(.wire-hit){filter:drop-shadow(0 0 3px var(--c))}
+  .canvas.tracing .node.path-start{animation:startGlow 2.6s ease-in-out infinite}
+  .node::before{transition:top .2s var(--ease-out), bottom .2s var(--ease-out), opacity .2s ease}
+  .node:hover::before{top:5px; bottom:5px}
+  .node.dragging{transform:scale(1.02); transition:box-shadow .15s ease}
+  .empty-note{animation:fadeIn .3s ease backwards}
+
+  /* Inspector, guide and overlays */
+  .inspector{animation:panelIn .32s var(--ease-out) backwards}
+  .insp-body.anim > *:not(.flash){animation:fadeUp .3s var(--ease-out) backwards}
+  .insp-body.anim > *:not(.flash):nth-child(2){animation-delay:35ms}
+  .insp-body.anim > *:not(.flash):nth-child(3){animation-delay:70ms}
+  .insp-body.anim > *:not(.flash):nth-child(4){animation-delay:105ms}
+  .insp-body.anim > *:not(.flash):nth-child(n+5){animation-delay:135ms}
+  .insp-body.anim[data-dir="next"] > .guide-step{animation:stepNext .32s var(--ease-out) backwards}
+  .insp-body.anim[data-dir="prev"] > .guide-step{animation:stepPrev .32s var(--ease-out) backwards}
+  .guide-bar i::after{content:""; position:absolute; inset:0; background:linear-gradient(100deg, transparent 20%, rgba(255,255,255,.45) 50%, transparent 80%);
+                      transform:translateX(-110%); animation:barShine 2.4s ease-in-out infinite}
+  .guide-done h3::before{animation:doneIn .45s var(--ease-spring) backwards}
+  .modal{animation:modalFade .2s ease backwards}
+  .modal-card{animation:modalPop .36s var(--ease-spring) backwards}
+  .modal:not([hidden]) .help-sec{animation:riseIn .34s var(--ease-out) backwards}
+  .modal:not([hidden]) .help-sec:nth-of-type(2){animation-delay:40ms}
+  .modal:not([hidden]) .help-sec:nth-of-type(3){animation-delay:75ms}
+  .modal:not([hidden]) .help-sec:nth-of-type(4){animation-delay:110ms}
+  .modal:not([hidden]) .help-sec:nth-of-type(5){animation-delay:145ms}
+  .modal:not([hidden]) .help-sec:nth-of-type(6){animation-delay:180ms}
+  .modal:not([hidden]) .help-sec:nth-of-type(7){animation-delay:215ms}
+  .qr-modal .qr-box{animation:qrIn .42s var(--ease-spring) 50ms backwards}
+  .wire-pop{animation:popIn .24s var(--ease-out) backwards; transform-origin:top left}
+  .publish-hint{animation:hintIn .32s var(--ease-out) backwards}
+  .trace-bar{animation:barIn .3s var(--ease-out) backwards}
+  .trace-bar::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--amber); flex:none; animation:traceDot 1.8s ease-in-out infinite}
+  .editbar{animation:barIn .28s var(--ease-out) backwards}
+  .phone-view{animation:fadeIn .24s ease backwards}
+  @media (max-width:900px){
+    .inspector{animation-name:panelUp}
   }
   @media (prefers-reduced-motion:reduce){
     *{transition:none !important; animation:none !important}
@@ -1853,11 +2010,11 @@ function updateZoneHeader(z){
 function renderNodes(){
   nodeEls = {};
   const wrap = $('nodes');
-  wrap.innerHTML = doc.nodes.map(n => {
+  wrap.innerHTML = doc.nodes.map((n, i) => {
     const locked = isNodeLocked(n);
     return `<div class="node k-${n.kind}${n.hub ? ' hub' : ''}${locked ? ' locked' : ''}" role="button" tabindex="0"
       data-node="${esc(n.id)}" aria-label="${esc(n.name)} — ${esc(n.role)}" aria-pressed="false"
-      style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
+      style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--i:${Math.min(i, 26)}">
       <span class="node-role">${esc(n.role)}</span>
       <span class="node-name">${esc(n.name)}</span>
       <span class="node-sub">${esc(n.sub)}</span>
@@ -1898,7 +2055,7 @@ function renderSidebar(){
   }
   $('addGroup').hidden = !state.editing;
   $('problemList').innerHTML = doc.symptoms.map((s, i) =>
-    `<button class="problem-row" type="button" data-sym="${i}"><span>${esc(s.label)}</span><span class="chev" aria-hidden="true">›</span></button>`).join('');
+    `<button class="problem-row" type="button" data-sym="${i}" style="--i:${Math.min(i, 12)}"><span>${esc(s.label)}</span><span class="chev" aria-hidden="true">›</span></button>`).join('');
   updateCounts();
   renderPinned();
   renderChecklist();
@@ -2320,6 +2477,7 @@ function renderZoneBody(z){
     </div>
     <p class="actions-note">Deleting a location keeps its devices where they are. Lock the location with the Lock button to freeze it and its devices.</p>`;
   inspBody.scrollTop = 0;
+  animInsp();
 }
 
 function ioRow(r){
@@ -2356,6 +2514,18 @@ function wireEditList(n){
     </div>`);
   });
   return rows.join('') || '<p class="edit-hint">No wires yet.</p>';
+}
+let inspAnim = 0, nextBodyDir = '';
+function animInsp(){
+  const dir = nextBodyDir; nextBodyDir = '';
+  if(!inspBody) return;
+  inspBody.classList.remove('anim');
+  if(dir) inspBody.dataset.dir = dir; else inspBody.removeAttribute('data-dir');
+  clearTimeout(inspAnim);
+  if(REDUCED || (state.editing && (state.tab === 'edit' || !selNode()))) return;
+  void inspBody.offsetWidth;
+  inspBody.classList.add('anim');
+  inspAnim = setTimeout(() => { inspBody.classList.remove('anim'); inspBody.removeAttribute('data-dir'); }, 560);
 }
 function renderNodeEdit(n){
   const groupOpts = doc.groups.map(g => `<option value="${esc(g.id)}" ${g.id === n.group ? 'selected' : ''}>${esc(g.name)}</option>`).join('');
@@ -2445,6 +2615,7 @@ function renderNodeEdit(n){
     </div>
     <p class="actions-note">To move this device to another group, pick a group in the Group box, or drag the card onto a group name in the sidebar. To detach it from a location, set Location to Off the plan.</p>`;
   inspBody.scrollTop = 0;
+  animInsp();
 }
 
 function renderBody(n, targetSection){
@@ -2459,6 +2630,7 @@ function renderBody(n, targetSection){
     if(io.outputs.length) html += `<h3 class="io-h">Outputs <span>${io.outputs.length}</span></h3><ul class="io-list">${io.outputs.map(ioRow).join('')}</ul>`;
     inspBody.innerHTML = html || '<p class="diag-empty">No inputs or outputs are listed for this device.</p>';
     inspBody.scrollTop = 0;
+    animInsp();
     return;
   }
   if(state.tab === 'diag' && n.diag && n.diag.length){
@@ -2471,6 +2643,7 @@ function renderBody(n, targetSection){
         }).join('')}
       </section>`).join('') + '<p class="diag-foot">Ticked steps reset when you reload the page.</p>';
     inspBody.scrollTop = 0;
+    animInsp();
     const secIndex = targetSection ? n.diag.findIndex(s => s.title === targetSection) : -1;
     if(secIndex >= 0){
       const el = inspBody.querySelectorAll('.diag-sec')[secIndex];
@@ -2495,6 +2668,7 @@ function renderBody(n, targetSection){
     ${guideLinkHtml(n)}
     ${n.diag && n.diag.length ? `<button class="linkrow" type="button" data-open-tab="diag"><span>Diagnostics — ${n.diag.length} checks</span><span aria-hidden="true">→</span></button>` : ''}`;
   inspBody.scrollTop = 0;
+  animInsp();
 }
 function setTab(id, targetSection){
   const n = selNode(); if(!n) return;
@@ -2556,6 +2730,7 @@ function renderMultiInspector(){
     <ul class="multi-list">${nodes.map(n => `<li><button type="button" class="zone-dev" data-multi-pick="${esc(n.id)}">${esc(n.name)}</button></li>`).join('')}</ul>
     <p class="actions-note">Click one device here or on the map to edit it alone. Locked devices stay in place when the group moves.</p>`;
   inspBody.scrollTop = 0;
+  animInsp();
 }
 function refreshEditBody(n){
   const sc = inspBody.scrollTop;
@@ -2624,6 +2799,8 @@ let toastTimer = 0;
 function showToast(msg){
   const t = $('toast');
   t.textContent = msg;
+  t.classList.remove('show');
+  void t.offsetWidth;
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
@@ -2930,7 +3107,7 @@ inspBody.addEventListener('click', e => {
   if(state.guide && n && state.guide.nodeId === n.id){
     if(btn.dataset.guideNext !== undefined){ advanceGuide(); return; }
     if(btn.dataset.guideBack !== undefined){ guideBack(); return; }
-    if(btn.dataset.guideRestart !== undefined){ state.guide.i = 0; renderInspector(); const b = inspBody.querySelector('[data-guide-next]'); if(b) b.focus({preventScroll:true}); return; }
+    if(btn.dataset.guideRestart !== undefined){ state.guide.i = 0; nextBodyDir = 'next'; renderInspector(); const b = inspBody.querySelector('[data-guide-next]'); if(b) b.focus({preventScroll:true}); return; }
     if(btn.dataset.guideExit !== undefined){ const gid = state.guide.nodeId; const to = btn.dataset.guideExit || 'details'; state.guide = null; selectNode(gid, {tab: to === 'diag' ? 'diag' : 'details'}); return; }
   }
   if(state.multi.size > 1){
@@ -3856,7 +4033,7 @@ function renderChecklist(){
   box.innerHTML = SUNDAY_CHECKLIST.map((item, i) => {
     const n = item.device ? nodeById(item.device) : null;
     const go = n ? `<button type="button" class="check-go" data-check-go="${esc(n.id)}" title="Open ${esc(n.name)} on the map" aria-label="Open ${esc(n.name)} on the map">Open ›</button>` : '';
-    return `<div class="check-row"><label class="check-main"><input type="checkbox" data-check-item="${i}" ${state.checklist.has(i) ? 'checked' : ''}><span>${esc(item.text)}</span></label>${go}</div>`;
+    return `<div class="check-row" style="--i:${Math.min(i, 12)}"><label class="check-main"><input type="checkbox" data-check-item="${i}" ${state.checklist.has(i) ? 'checked' : ''}><span>${esc(item.text)}</span></label>${go}</div>`;
   }).join('');
   const count = $('checklistCount');
   if(count) count.textContent = `${state.checklist.size}/${SUNDAY_CHECKLIST.length}`;
@@ -3877,9 +4054,9 @@ function renderPinned(){
   const valid = [...state.pinned].filter(id => nodeById(id));
   if(valid.length !== state.pinned.size){ state.pinned = new Set(valid); savePins(); }
   sec.hidden = !valid.length;
-  box.innerHTML = valid.map(id => {
+  box.innerHTML = valid.map((id, i) => {
     const n = nodeById(id);
-    return `<div class="pin-row"><button type="button" class="pin-item k-${n.kind}" data-pin-open="${esc(id)}"><i></i><span>${esc(n.name)}</span></button><button type="button" class="xbtn" data-pin-remove="${esc(id)}" title="Unpin ${esc(n.name)}" aria-label="Unpin ${esc(n.name)}">×</button></div>`;
+    return `<div class="pin-row" style="--i:${Math.min(i, 9)}"><button type="button" class="pin-item k-${n.kind}" data-pin-open="${esc(id)}"><i></i><span>${esc(n.name)}</span></button><button type="button" class="xbtn" data-pin-remove="${esc(id)}" title="Unpin ${esc(n.name)}" aria-label="Unpin ${esc(n.name)}">×</button></div>`;
   }).join('');
 }
 function updatePinButton(){
@@ -4074,7 +4251,7 @@ function runSearch(q){
   const kindLabel = {node:'Device', port:'Port', edge:'Cable', diag:'Fix step', sym:'Problem'};
   box.hidden = false;
   box.innerHTML = searchItems.map((r, i) =>
-    `<button type="button" class="search-row k-${r.kind || 'audio'}" data-sr="${i}"><span class="sr-kind"><i></i>${kindLabel[r.type]}</span><span class="sr-title">${esc(r.title)}</span><span class="sr-sub">${esc(r.sub)}</span></button>`).join('');
+    `<button type="button" class="search-row k-${r.kind || 'audio'}" data-sr="${i}" style="--i:${Math.min(i, 10)}"><span class="sr-kind"><i></i>${kindLabel[r.type]}</span><span class="sr-title">${esc(r.title)}</span><span class="sr-sub">${esc(r.sub)}</span></button>`).join('');
   searchActive = 0;
   markSearchActive();
 }
@@ -4143,6 +4320,7 @@ function startGuide(nodeId, si){
   selectNode(nodeId, {focus:true});
   closeSidebarMobile();
   state.guide = {nodeId, si, i:0};
+  nextBodyDir = 'next';
   renderInspector();
   inspBody.scrollTop = 0;
   const b = inspBody.querySelector('[data-guide-next]'); if(b) b.focus({preventScroll:true});
@@ -4188,6 +4366,7 @@ function renderGuide(){
   }
   inspBody.innerHTML = html;
   inspBody.scrollTop = 0;
+  animInsp();
 }
 function advanceGuide(){
   const g = state.guide; if(!g) return;
@@ -4197,6 +4376,7 @@ function advanceGuide(){
     state.checks.add(`${n.id}|${g.si}|${steps[g.i].ti}`);
     g.i++;
   }
+  nextBodyDir = 'next';
   renderInspector();
   const b = inspBody.querySelector(g.i < steps.length ? '[data-guide-next]' : '[data-guide-restart]');
   if(b) b.focus({preventScroll:true});
@@ -4204,6 +4384,7 @@ function advanceGuide(){
 function guideBack(){
   const g = state.guide; if(!g || g.i <= 0) return;
   g.i--;
+  nextBodyDir = 'prev';
   renderInspector();
   const b = inspBody.querySelector('[data-guide-next]'); if(b) b.focus({preventScroll:true});
 }
@@ -4250,7 +4431,7 @@ function renderPhoneList(){
     const list = doc.nodes.filter(n => (n.zone || '') === z.id && groupVisible(n.group));
     if(!list.length) return;
     html += `<section class="phone-zone"><h3>${esc(z.name)} <span>${list.length}</span></h3>` +
-      list.map(n => `<button type="button" class="phone-row k-${n.kind}" data-phone-node="${esc(n.id)}"><i></i><span class="pr-main"><strong>${esc(n.name)}</strong><em>${esc(n.role)}${n.sub ? ' · ' + esc(n.sub) : ''}</em></span><span class="chev" aria-hidden="true">›</span></button>`).join('') + '</section>';
+      list.map((n, i) => `<button type="button" class="phone-row k-${n.kind}" data-phone-node="${esc(n.id)}" style="--i:${Math.min(i, 11)}"><i></i><span class="pr-main"><strong>${esc(n.name)}</strong><em>${esc(n.role)}${n.sub ? ' · ' + esc(n.sub) : ''}</em></span><span class="chev" aria-hidden="true">›</span></button>`).join('') + '</section>';
   });
   box.innerHTML = html || '<p class="search-empty">All groups are hidden. Open Groups in the sidebar to turn one on.</p>';
 }
@@ -4580,6 +4761,10 @@ async function init(){
   updatePhoneBtn();
   updateDirtyBadge();
   applyEditingChrome();
+  if(!REDUCED){
+    document.body.classList.add('intro');
+    setTimeout(() => document.body.classList.remove('intro'), 1600);
+  }
   renderAll();
   renderLayoutSelect();
   applyView();

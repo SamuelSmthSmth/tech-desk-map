@@ -813,9 +813,9 @@
     <div class="top-actions">
       <button class="side-toggle" id="sideToggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu" title="Search, groups, fixes and checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="st-l">Menu</span></button>
       <span class="shared-badge" id="sharedBadge" hidden><span class="sb-l">Shared map · view only</span><span class="sb-s">Shared</span></span>
-      <button class="ebtn accent" id="saveCopy" type="button" hidden title="Save this shared map to this browser so you can edit it"><span class="sc-l">Save a copy</span><span class="sc-s">Save</span></button>
+      <button class="ebtn accent" id="saveCopy" type="button" hidden title="Open this shared map as an editable draft in this tab"><span class="sc-l">Edit a copy</span><span class="sc-s">Edit</span></button>
       <button class="view-toggle" id="viewOnlyBtn" type="button" aria-pressed="false" title="Leave view-only mode" hidden><span class="vo-l">View only</span><span class="vo-s">View</span></button>
-      <button class="dirty-badge" id="dirtyBadge" type="button" hidden aria-label="Changes are not on the live site yet" title="Your copy has changes that are not on the live site yet. Click for the steps to publish."><span class="db-t">Not live yet</span></button>
+      <button class="dirty-badge" id="dirtyBadge" type="button" hidden aria-label="This tab has changes that are not on the live site yet" title="This tab has changes that are not on the live site yet. Click for the steps to publish."><span class="db-t">Not live yet</span></button>
       <button class="edit-toggle" id="editToggle" type="button" aria-pressed="false" title="Turn on editing (E)">Edit</button>
       <button id="savePageBtn" type="button" title="Download this page with the current map built in. Upload it to GitHub to replace site/index.html on main (name it index.html)."><span class="sp-l">Save page</span><span class="sp-s">Save</span></button>
       <span class="top-sep" aria-hidden="true"></span>
@@ -933,9 +933,9 @@
       <div class="wire-pop" id="wirePop" role="dialog" aria-label="Cable details" hidden></div>
       <div class="publish-hint" id="publishHint" role="status" hidden>
         <button class="xbtn" id="publishClose" type="button" aria-label="Close publish steps" title="Close">×</button>
-        <h3>Page saved — one step left</h3>
+        <h3>Publish your changes</h3>
         <ol>
-          <li><span><b>index.html</b> is in your Downloads folder.</span></li>
+          <li><span>Press <b>Save page</b> in the top bar. <b>index.html</b> lands in your Downloads folder.</span></li>
           <li><span>Upload it to GitHub to replace <b>site/index.html</b> on <b>main</b>. The live site updates in about a minute.</span></li>
         </ol>
         <a class="mini-btn" href="https://github.com/SamuelSmthSmth/tech-desk-map/upload/main/site" target="_blank" rel="noopener">Open GitHub upload page ↗</a>
@@ -986,8 +986,8 @@
     <div class="set-group">
       <h3 class="set-title">Share and print</h3>
       <div class="set-row" id="shareRow">
-        <div class="set-info"><b>View-only link</b><span>Copy a read-only link with this map inside.</span></div>
-        <button class="mini-btn" id="shareBtn" type="button" title="Copy a read-only link with this map in it">Copy link</button>
+        <div class="set-info"><b>View-only link</b><span>Copy a read-only link with a snapshot of this map.</span></div>
+        <button class="mini-btn" id="shareBtn" type="button" title="Copy a read-only preview link with a snapshot of this map">Copy link</button>
       </div>
       <div class="set-row">
         <div class="set-info"><b>QR code</b><span>Show a code to open the map on a phone.</span></div>
@@ -998,7 +998,7 @@
         <button class="mini-btn" type="button" data-set-open="print">Print</button>
       </div>
       <div class="set-row" id="viewOnlyRow">
-        <div class="set-info"><b>View-only mode</b><span>Lock this browser so the map cannot be changed.</span></div>
+        <div class="set-info"><b>View-only mode</b><span>Lock the map in this tab. Reload to unlock.</span></div>
         <button class="mini-btn" id="viewOnlyLink" type="button" title="Lock the map in view-only mode for volunteers">Turn on</button>
       </div>
     </div>
@@ -1009,12 +1009,12 @@
         <button class="mini-btn" id="exportBtn" type="button" title="Download a backup file of this map">Export</button>
       </div>
       <div class="set-row" id="importRow">
-        <div class="set-info"><b>Import backup</b><span>Load a map file from this computer.</span></div>
+        <div class="set-info"><b>Import backup</b><span>Load a map file from this computer as a draft.</span></div>
         <button class="mini-btn" id="importBtn" type="button" title="Load a map file from your computer">Import</button>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
       </div>
       <div class="set-row" id="resetRow">
-        <div class="set-info"><b>Reset map</b><span>Put the map back to the original layout. You can undo once.</span></div>
+        <div class="set-info"><b>Reset map</b><span>Put the map back to the live layout. You can undo once.</span></div>
         <button class="mini-btn danger" id="resetMap" type="button">Reset</button>
       </div>
     </div>
@@ -1050,14 +1050,15 @@
     </div>
     <div class="help-sec">
       <h3>Before the service</h3>
-      <p>Open the <b>Checklist</b> tab in the sidebar and tick items as you go. It starts empty again each Sunday. Pin a device to keep it at the top of the sidebar.</p>
+      <p>Open the <b>Checklist</b> tab in the sidebar and tick items as you go. It starts empty again each Sunday. Ticks and pins stay on this device. Pin a device to keep it at the top of the sidebar.</p>
     </div>
     <div class="help-sec">
       <h3>Edit and publish</h3>
       <ul>
         <li>Press <b>E</b> or click <b>Edit</b>. Drag cards, locations and corners. Drop a card on a location to stick it there.</li>
-        <li>Use <b>Save page</b> (next to <b>Done</b> in the top bar) to download the page with your map in it. Upload it to GitHub as <b>site/index.html</b> to update the live site.</li>
-        <li><b>Not live yet</b> in the top bar means your copy has changes that are not on the live site.</li>
+        <li>Your edits are a draft in this tab. Reload the page to go back to the live map. A reload drops changes that are not in a saved page.</li>
+        <li>Use <b>Save page</b> (next to <b>Done</b> in the top bar) to download the page with your map in it. Upload it to GitHub as <b>site/index.html</b> to update the live map for everyone.</li>
+        <li><b>Not live yet</b> in the top bar means this tab has changes that are not on the live site yet.</li>
       </ul>
     </div>
     <div class="help-sec">
@@ -1065,7 +1066,8 @@
       <ul>
         <li><b>Print</b> and <b>QR</b> sit in the top bar (in <b>Settings</b> on a small screen). Print makes a one-page sheet of the map and problems for the booth wall. QR shows a code to scan on a phone.</li>
         <li><b>Settings</b> holds the read-only <b>View-only link</b>, <b>View-only mode</b>, <b>Export backup</b>, <b>Import backup</b>, <b>Reset map</b> and Help.</li>
-        <li>When this page has loaded once, the browser keeps a copy. It opens again without internet. This needs <b>sw.js</b> next to the page on the live site (upload it once).</li>
+        <li><b>View-only link</b> copies a preview. It keeps the map as it is at that moment, so it does not change when the live map changes. Open a preview link and press <b>Edit a copy</b> to change it.</li>
+        <li>When this page has loaded once, the browser keeps a copy. It opens again without internet. Reload the page to get the newest live map. This needs <b>sw.js</b> next to the page on the live site (upload it once).</li>
       </ul>
     </div>
     <div class="help-sec">
@@ -1780,7 +1782,7 @@ const DEFAULT_SYMPTOMS = [
 /* =========================================================
    STATE + HELPERS
    ========================================================= */
-const STORE_KEY = 'techdesk-map-v1';
+const STORE_KEY = 'techdesk-map-v1'; // old per-browser save; removed when the page loads
 const BAKED = (() => {
   try{
     const el = document.getElementById('bakedMap');
@@ -1995,9 +1997,10 @@ function initLayouts(){
   }
   if(!layouts.some(l => l.id === activeLayout)) activeLayout = layouts[0].id;
 }
-let bakedSig = '', staleMsg = '';
+let bakedSig = '';
 function stateSig(){
   return JSON.stringify({
+    activeLayout,
     locks: [...state.locks].slice().sort(),
     layouts: layouts.map(l => ({id:l.id, name:l.name, doc:normalizeDoc(l.doc), locks:(Array.isArray(l.locks) ? l.locks : []).slice().sort()}))
   });
@@ -2006,83 +2009,24 @@ function bakedDirty(){
   if(!BAKED) return false;
   try{ return stateSig() !== bakedSig; }catch(err){ return true; }
 }
-function keepOldLocalEdits(s){
-  if(!s || s.dirty !== true) return false;
-  try{
-    const out = [];
-    const sigOf = (d, locks) => JSON.stringify({doc:normalizeDoc(d), locks:(Array.isArray(locks) ? locks.map(String) : []).slice().sort()});
-    const seen = new Set(layouts.map(l => sigOf(l.doc, l.locks)));
-    const src = (Array.isArray(s.layouts) && s.layouts.length) ? s.layouts : [{name:'Local edits before update', doc:s.doc, locks:s.locks}];
-    src.forEach((l, i) => {
-      if(!l || !l.doc) return;
-      let od;
-      try{ od = normalizeDoc(l.doc); }catch(err){ return; }
-      const rawLocks = Array.isArray(l.locks) ? l.locks : (l.id === s.activeLayout && Array.isArray(s.locks) ? s.locks : []);
-      const locks = rawLocks.map(String).filter(k => k.startsWith('zone:') ? od.zones.some(z => z.id === k.slice(5)) : od.nodes.some(nd => nd.id === k));
-      const sig = sigOf(od, locks);
-      if(seen.has(sig)) return;
-      seen.add(sig);
-      let name = l.id === s.activeLayout ? 'Local edits before update' : String(l.name || 'Local edits before update');
-      if(layouts.some(x => x.name === name) || out.some(x => x.name === name)) name += ' (local copy)';
-      let id = 'local-old-' + (i + 1), n = 2;
-      while(layouts.some(x => x.id === id) || out.some(x => x.id === id)) id = 'local-old-' + (i + 1) + '-' + (n++);
-      out.push({id, name, doc:od, locks});
-    });
-    out.forEach(l => layouts.push(l));
-    return out.length > 0;
-  }catch(err){ return false; }
+/* Everyone sees the same live map. Old per-browser copies are removed on load. */
+function clearOldSave(){
+  try{ localStorage.removeItem(STORE_KEY); }catch(err){}
 }
-function loadSaved(){
-  try{
-    const raw = localStorage.getItem(STORE_KEY);
-    if(!raw) return;
-    const s = JSON.parse(raw);
-    if(BAKED && s && s.rev !== BAKED.rev){
-      staleMsg = keepOldLocalEdits(s) ? 'New map loaded · old local edits kept as a layout' : 'Map updated to the newest published version';
-      return;
-    }
-    if((s.v === 2 || s.v === 3) && s.doc){
-      doc = normalizeDoc(s.doc);
-      state.locks = new Set(Array.isArray(s.locks) ? s.locks.filter(validLockKey) : []);
-      state.hidden = new Set(Array.isArray(s.hidden) ? s.hidden.filter(id => groupById(id)) : []);
-      state.snap = !!s.snap;
-      state.viewOnly = !!s.viewOnly;
-      if(Array.isArray(s.layouts)) layouts = readLayouts(s.layouts);
-      if(layouts.length) activeLayout = (s.activeLayout && layouts.some(l => l.id === s.activeLayout)) ? s.activeLayout : layouts[0].id;
-    } else if(s.pos){
-      for(const n of doc.nodes){
-        const p = s.pos[n.id];
-        if(p && Number.isFinite(p.x) && Number.isFinite(p.y)){ n.x = p.x; n.y = p.y; }
-      }
-      if(Array.isArray(s.locks)) s.locks.forEach(id => nodeById(id) && state.locks.add(id));
-      if(Array.isArray(s.hidden)) state.hidden = new Set(s.hidden.filter(id => groupById(id)));
-    }
-    if(s.view && Number.isFinite(s.view.x) && Number.isFinite(s.view.y) && Number.isFinite(s.view.k)){
-      const across = Number.isFinite(s.vw) ? Math.abs(s.vw - window.innerWidth) <= 250 : true;
-      if(across){
-        state.view = {x:s.view.x, y:s.view.y, k:clamp(s.view.k, 0.16, 2.2)};
-        state.hasView = true;
-      }
-    }
-  }catch(err){ /* run with defaults if storage is not usable */ }
+function syncActiveLayout(){
+  const al = layouts.find(l => l.id === activeLayout);
+  if(al){ al.doc = clone(doc); al.locks = [...state.locks]; }
 }
+/* Drafts stay in this tab only: edits are not saved in this browser. */
 function save(now){
   if(state.shared) return;
   clearTimeout(saveTimer);
-  const write = () => {
+  const sync = () => {
     if(state.shared) return;
-    const al = layouts.find(l => l.id === activeLayout);
-    if(al){ al.doc = clone(doc); al.locks = [...state.locks]; }
-    try{
-      localStorage.setItem(STORE_KEY, JSON.stringify({
-        v:3, vw:window.innerWidth, rev: BAKED ? BAKED.rev : '', dirty: bakedDirty(),
-        doc, locks:[...state.locks], hidden:[...state.hidden], view:state.view, snap:state.snap,
-        layouts, activeLayout, viewOnly:state.viewOnly
-      }));
-    }catch(err){}
+    syncActiveLayout();
     updateDirtyBadge();
   };
-  if(now) write(); else saveTimer = setTimeout(write, 160);
+  if(now) sync(); else saveTimer = setTimeout(sync, 160);
 }
 
 /* =========================================================
@@ -3825,7 +3769,7 @@ function setViewOnly(on){
   renderAll();
   if(selNode() || selZone()) renderInspector();
   save(true);
-  showToast(on ? 'View only on · the map cannot be changed' : 'View only off');
+  showToast(on ? 'View only on · reload the page to unlock' : 'View only off');
 }
 
 /* ---------- Named layouts ---------- */
@@ -3972,7 +3916,7 @@ async function copyShareLink(){
 }
 function saveSharedCopy(){
   if(!state.shared) return;
-  if(!window.confirm('Save this shared map to this browser? It replaces the map saved here.')) return;
+  if(!window.confirm('Edit this shared map in this tab? You can change it and save the page to publish it. A reload goes back to the live map.')) return;
   state.shared = false;
   state.viewOnly = false;
   history.past = []; history.future = []; pendingSnap = null; updateHistoryButtons();
@@ -3986,7 +3930,7 @@ function saveSharedCopy(){
   renderAll();
   if(selNode() || selZone()) renderInspector();
   save(true);
-  showToast('Shared map saved to this browser');
+  showToast('Shared map ready to edit · Save page to publish');
 }
 
 async function savePage(){
@@ -4044,7 +3988,7 @@ function importMapFile(file){
     try{ data = JSON.parse(String(reader.result)); }catch(err){ showToast('That file is not a valid map file'); return; }
     const src = data && data.doc ? data.doc : data;
     if(!src || !Array.isArray(src.nodes) || !Array.isArray(src.groups)){ showToast('That file is not a valid map file'); return; }
-    if(!window.confirm('Import this map file? It replaces the current map.')) return;
+    if(!window.confirm('Import this map file? It replaces the map in this tab.')) return;
     cancelAnim();
     commit();
     doc = normalizeDoc(src);
@@ -4066,7 +4010,7 @@ function importMapFile(file){
     save(true);
     fitView(true);
     closeModal('settingsModal');
-    showToast('Map imported');
+    showToast('Map imported · Save page to publish');
   };
   reader.onerror = () => showToast('Could not read that file');
   reader.readAsText(file);
@@ -4634,7 +4578,7 @@ function openQr(){
     const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     if(note) note.textContent = local
       ? 'This is a local test address. A phone cannot open it. On the live site, this code opens the live map.'
-      : 'The code opens the address above. Use “View-only link” in Settings for a read-only copy of this map.';
+      : 'The code opens the address above. Use “View-only link” in Settings for a read-only preview of this map.';
   }catch(err){
     if(urlEl) urlEl.textContent = url;
     if(copy) copy.hidden = false;
@@ -4894,7 +4838,7 @@ async function init(){
       if(!layouts.some(l => l.id === activeLayout)) activeLayout = layouts[0].id;
       bakedSig = stateSig();
     }
-    loadSaved();
+    clearOldSave();
     initLayouts();
   }
   loadPins();
@@ -4913,7 +4857,6 @@ async function init(){
     if(!state.hasView){ fitView(false); state.hasView = true; }
     applyView();
   });
-  if(staleMsg) setTimeout(() => showToast(staleMsg), 350);
 
   // top bar + edit bar
   $('editToggle').addEventListener('click', () => setEditing(!state.editing));
@@ -5102,7 +5045,7 @@ async function init(){
   });
   $('resetMap').addEventListener('click', () => {
     if(state.viewOnly || state.shared) return;
-    if(!window.confirm('Reset the map to the original layout? You can undo this once with Ctrl+Z.')) return;
+    if(!window.confirm('Reset the map to the live layout? You can undo this once with Ctrl+Z.')) return;
     cancelAnim();
     commit();
     doc = makeDefaultDoc();
@@ -5114,7 +5057,7 @@ async function init(){
     save(true);
     fitView(true);
     closeModal('settingsModal');
-    showToast('Map reset to the original layout');
+    showToast('Map reset to the live layout');
   });
   const sidebar = $('sidebar'), sideToggle = $('sideToggle');
   sideToggle.addEventListener('click', () => {
@@ -5225,6 +5168,12 @@ async function init(){
     if(!n || !n.diag || !n.diag.some(d => d.title === s.section)) console.warn('Symptom target missing:', s.label);
   });
   window.addEventListener('resize', () => save());
+  // Drafts live only in this tab, so warn before a reload or close drops them.
+  window.addEventListener('beforeunload', e => {
+    if(state.shared) return;
+    syncActiveLayout();
+    if(bakedDirty()){ e.preventDefault(); e.returnValue = ''; }
+  });
   registerOffline();
 }
 

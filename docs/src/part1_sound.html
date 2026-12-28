@@ -1,0 +1,209 @@
+<!-- ============================== 04 · CH1 OPENER ============================== -->
+<section class="page dark opener">
+  <div class="hdr"><span><span class="hl">PART ONE</span> · SOUND &amp; SIGNAL</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="ch">01</div>
+  <div class="part"><div class="eyebrow">Part One · The raw material</div></div>
+  <h1 class="opener-title">What sound is</h1>
+  <p class="opener-lead">Before the desk, the gain, the EQ and the buses, there is one thing: air moving. Learn to see sound as a wave, and every control on the SQ5 becomes easier to picture.</p>
+  <div class="opener-learn">
+    <div class="lt">In this chapter</div>
+    <ul>
+      <li>How loudness, pitch and tone hide inside one wave.</li>
+      <li>What the decibel compares — and why dBu and dBFS are different.</li>
+      <li>Where voices and instruments live in the frequency range.</li>
+      <li>Why phase matters, and where stereo width comes from.</li>
+      <li>What sampling, bit depth, latency and clocking mean.</li>
+    </ul>
+  </div>
+  <div class="opener-art">{{FIG:opener_1}}</div>
+  <div class="ftr"><span>Part One · Sound &amp; Signal</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 05 · THE WAVE ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 01</span> · SOUND &amp; SIGNAL</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">01 · The wave</div>
+    <h1 class="h1">Loudness, pitch &amp; tone.</h1>
+    <p class="lead">A microphone turns moving air into a small voltage. The desk turns that voltage into numbers. Three properties of the wave carry almost everything we hear.</p>
+    <div class="fig tight">{{FIG:sound_basics}}</div>
+    <div class="figcap"><b>Fig. 1.1</b> — Three properties of one wave. Real sounds combine all three at once: a loud cymbal is tall, fast and jagged.</div>
+    <div class="three mt15" style="gap: 5mm;">
+      <div>
+        <div class="sub"><span class="num">A</span>Loudness</div>
+        <p class="body" style="font-size: 9.8pt;">Loudness comes from <strong>amplitude</strong>: how far the wave swings. A bigger swing moves the microphone more, so the voltage is bigger. We measure that change in decibels (page 6).</p>
+        <p class="tiny" style="color: var(--ink);"><b>On the SQ5:</b> preamp gain sets the height at the start. The fader sets how much goes out.</p>
+      </div>
+      <div>
+        <div class="sub"><span class="num">B</span>Pitch</div>
+        <p class="body" style="font-size: 9.8pt;">Pitch comes from <strong>frequency</strong>: how many times the wave repeats each second. One repeat per second is one hertz (Hz). The ear hears about 20 Hz to 20 kHz.</p>
+        <p class="tiny" style="color: var(--ink);"><b>On the SQ5:</b> the desk samples the wave 96,000 times each second. That is plenty for the fastest treble.</p>
+      </div>
+      <div>
+        <div class="sub"><span class="num">C</span>Tone</div>
+        <p class="body" style="font-size: 9.8pt;">Tone comes from the <strong>shape</strong> of the wave. A pure tone is a smooth sine wave. A voice or instrument adds <strong>harmonics</strong> — higher multiples of the base note — which make the wave jagged.</p>
+        <p class="tiny" style="color: var(--ink);"><b>On the SQ5:</b> EQ changes the level of those harmonics. It shapes tone, not the note.</p>
+      </div>
+    </div>
+    <div class="two mt15" style="gap: 5mm;">
+      <div class="note" style="margin: 0;">
+        <span class="lbl">The words</span>
+        <b>Amplitude</b> is the height of the wave. <b>Frequency</b> is how often it repeats. A <b>harmonic</b> is a higher multiple of the base note. The base note itself is the <b>fundamental</b>.
+      </div>
+      <div class="note amber" style="margin: 0;">
+        <span class="lbl">Go deeper</span>
+        Any real sound is a mix of many sine waves at once. A microphone captures the mix. A spectrum display or RTA splits it apart so you can see which frequencies carry the energy.
+      </div>
+    </div>
+    <p class="pull" style="margin-top: 3mm; margin-bottom: 0; font-size: 14.5pt;">The desk does not make sound. It shapes a copy of the air.</p>
+  </div>
+  <div class="ftr"><span>Chapter 01 · Loudness, pitch &amp; tone</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 06 · DECIBELS ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 01</span> · SOUND &amp; SIGNAL</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">02 · Measuring level</div>
+    <h1 class="h1">Decibels &amp; levels.</h1>
+    <p class="lead">A decibel compares two levels. It is a ratio, not a fixed amount of sound. A fixed level needs a reference: dBu for voltage, dBFS for digital numbers.</p>
+    <div class="fig tight">{{FIG:db_ladder}}</div>
+    <div class="figcap"><b>Fig. 1.2</b> — A relative change in dB is the same everywhere. A fixed level also needs a reference point.</div>
+    <div class="two mt15" style="gap: 6mm;">
+      <div>
+        <div class="sub"><span class="num">01</span>Relative change</div>
+        <p class="body" style="font-size: 9.7pt;">+6 dB doubles the voltage. −6 dB halves it. +20 dB makes it ten times bigger. A +10 dB change sounds roughly twice as loud. These ratios work at every stage.</p>
+        <p class="body" style="font-size: 9.7pt;"><strong>Headroom</strong> is the gap between normal level and the ceiling. Leave room for the loudest surprise. Once a stage reaches its ceiling, the wave is cut flat: <strong>clipping</strong>.</p>
+        <div class="note coral" style="margin: 2mm 0 0;">
+          <span class="lbl">The hard rule</span>
+          A fader after a clipped stage cannot repair the wave. It can only make the distortion quieter. Fix the level <em>before</em> the stage that clips.
+        </div>
+      </div>
+      <div>
+        <div class="sub"><span class="num">02</span>Fixed reference</div>
+        <p class="body" style="font-size: 9.7pt;"><strong>dBu</strong> is an analogue voltage. 0 dBu equals 0.775 volts. Professional line level is +4 dBu. A desk output can swing higher than that on peaks.</p>
+        <p class="body" style="font-size: 9.7pt;"><strong>dBFS</strong> is digital full scale. 0 dBFS is the largest number a converter can store. Normal levels are negative: −18 dBFS, −10 dBFS, −6 dBFS.</p>
+        <div class="note amber" style="margin: 2mm 0 0;">
+          <span class="lbl">At KICC · one example</span>
+          The SQ5 A/B output is pro line level (+4 dBu). The ATEM 3.5 mm input is a consumer input that can be set to Mic or Line. The two ends expect different sizes. Page 31 and page 34 show the fix.
+        </div>
+        <div class="note" style="margin: 2mm 0 0;">
+          <span class="lbl">Go deeper</span>
+          +3 dB is twice the power, +6 dB is twice the voltage. Volts and power use different formulas, so the numbers differ. Sound level meters also use frequency weighting (dBA, dBC) to mimic the ear.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Chapter 01 · Decibels &amp; levels</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 07 · FREQUENCY ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 01</span> · SOUND &amp; SIGNAL</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">03 · The spectrum</div>
+    <h1 class="h1">Frequency &amp; the spectrum.</h1>
+    <p class="lead">Low frequencies sound like bass. High frequencies sound like treble. Engineers divide the range into rough zones. The names are not rules; they are shortcuts for tone.</p>
+    <div class="fig tight">{{FIG:freq_map}}</div>
+    <div class="figcap"><b>Fig. 1.3</b> — The range on a log scale. The axis is squeezed at the top so the bass and mid ranges stay visible. Pale bars show a sound’s full range; solid bars show where its main energy sits.</div>
+    <div class="two mt15" style="gap: 6mm;">
+      <div>
+        <div class="sub"><span class="num">01</span>How to read the map</div>
+        <ul class="dotlist" style="font-size: 9.7pt;">
+          <li>A <strong>fundamental</strong> is the lowest note you hear. <strong>Harmonics</strong> sit above it and give the sound its colour.</li>
+          <li>A male voice may have a 120 Hz fundamental and harmonics up to 8 kHz. The fundamental carries weight; the harmonics carry clarity.</li>
+          <li>The bars overlap. Every source shares the range with others. That is why a single EQ curve cannot suit every channel.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="sub"><span class="num">02</span>Words for tone</div>
+        <table class="tbl tight">
+          <tr><td style="width: 30mm;">Below 60 Hz</td><td>Sub: rumble, weight, the physical thump of a subwoofer.</td></tr>
+          <tr><td>60–250 Hz</td><td>Bass and warmth. Voices and drums have body here.</td></tr>
+          <tr><td>200–500 Hz</td><td>Mud and boxiness. A small cut often cleans a mix.</td></tr>
+          <tr><td>2–5 kHz</td><td>Presence and attack. Speech clarity lives here.</td></tr>
+          <tr><td>5–8 kHz</td><td>Sibilance: the sharp “sss” of a microphone.</td></tr>
+          <tr><td>10 kHz +</td><td>Air and sparkle. Cymbals and breath live here.</td></tr>
+        </table>
+        <div class="note amber" style="margin-top: 2mm;">
+          <span class="lbl">On the SQ5</span>
+          The high-pass filter and EQ cover 20 Hz to 20 kHz. An RTA (real-time analyser) shows where the energy sits. Use it as a guide, then trust your ears.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Chapter 01 · Frequency &amp; the spectrum</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 08 · PHASE & STEREO ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 01</span> · SOUND &amp; SIGNAL</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">04 · Two channels</div>
+    <h1 class="h1">Phase, polarity &amp; stereo.</h1>
+    <p class="lead">Phase tells you whether two waves move together. Stereo width comes from difference: left and right must carry different sound. If both carry the same signal, you hear one speaker in two places.</p>
+    <div class="fig tight">{{FIG:phase_width}}</div>
+    <div class="figcap"><b>Fig. 1.4</b> — Top: waves that push together add; waves that push opposite ways cancel. Right and bottom: how to measure similarity, test a mic pair and spot dual mono.</div>
+    <div class="two mt15" style="gap: 6mm;">
+      <div>
+        <div class="sub"><span class="num">01</span>Phase &amp; polarity</div>
+        <ul class="dotlist" style="font-size: 9.7pt;">
+          <li><strong>In phase:</strong> left and right push together. The sound is strong and centred.</li>
+          <li><strong>Out of phase:</strong> they push in opposite directions. Low end can cancel and the sound feels thin or hollow.</li>
+          <li><strong>Polarity (Ø)</strong> flips a wave upside down. It is a quick test, not a cure. If two mics on one source cancel, move one mic first; flip polarity only if it helps.</li>
+          <li><strong>Mono check:</strong> listen in one earbud or one speaker. If a sound disappears, its phase or panning needs work.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="sub"><span class="num">02</span>Stereo width</div>
+        <ul class="dotlist" style="font-size: 9.7pt;">
+          <li>Two speakers around one signal do not make width. That is <strong>dual mono</strong>.</li>
+          <li><strong>Correlation</strong> runs from −1 (opposite) through 0 (independent) to +1 (identical). Near +1 means the two sides are almost the same.</li>
+          <li>Width comes from different sources, different pan positions and spaced microphones. Page 24 shows three reliable ways to get it.</li>
+        </ul>
+        <div class="note" style="margin-top: 2mm;">
+          <span class="lbl">On the SQ5</span>
+          Polarity (Ø) lives in the Preamp block. Pan sits on each channel and bus. A stereo channel or input pair takes two signals. The desk’s RTA and correlation tools help you check what you hear.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Chapter 01 · Phase, polarity &amp; stereo</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 09 · GOING DIGITAL ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 01</span> · SOUND &amp; SIGNAL</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">05 · From air to numbers</div>
+    <h1 class="h1">Going digital.</h1>
+    <p class="lead">A digital desk samples the wave many times each second, stores each sample as a number, and rebuilds the wave at the output. Three ideas decide how good that copy is: sample rate, bit depth, and timing.</p>
+    <div class="fig tight">{{FIG:digital_audio}}</div>
+    <div class="figcap"><b>Fig. 1.5</b> — Sampling, quantising and conversion. More samples capture higher frequencies. More bits capture a wider range of levels. Every conversion adds a small delay.</div>
+    <div class="three mt15" style="gap: 4.2mm;">
+      <div class="kcard">
+        <span class="micro">01 · Sample rate</span>
+        <h4>How often</h4>
+        <p>A rate of 48 kHz takes 48,000 snapshots each second. To capture a frequency, the rate must be more than twice that frequency. 20 kHz needs more than 40 kHz.</p>
+        <p><b>On the SQ5:</b> the desk runs at 96 kHz. That is more than twice the top of hearing and helps keep filters clean.</p>
+      </div>
+      <div class="kcard">
+        <span class="micro amber">02 · Bit depth</span>
+        <h4>How precisely</h4>
+        <p>Each sample is stored as a number of fixed size. 16-bit audio has 65,536 possible steps. 24-bit has 16.7 million. More steps mean a lower noise floor and more room for quiet detail.</p>
+        <p><b>Go deeper:</b> desks often process in 32-bit floating point. That gives extra internal headroom, but it does not undo clipping at the input converter.</p>
+      </div>
+      <div class="kcard">
+        <span class="micro violet">03 · Latency &amp; clock</span>
+        <h4>How quickly and in step</h4>
+        <p>Every conversion and process takes time. <strong>Latency</strong> is the total delay from input to output. For live monitors, keep the chain short.</p>
+        <p><b>Go deeper:</b> one device is the clock master. Every digital input locks to it. A clock fault sounds like clicks or dropouts, not like steady noise.</p>
+      </div>
+    </div>
+    <div class="note" style="margin-top: 3.5mm;">
+      <span class="lbl">Why this matters at the desk</span>
+      Digital levels have a hard ceiling. A converter input that clips cannot be fixed later. Set gain so the loudest moment stays below 0 dBFS, and let the meters confirm it. Page 26 covers peak and loudness meters.
+    </div>
+  </div>
+  <div class="ftr"><span>Chapter 01 · Going digital</span><span class="pno">{{P}}</span></div>
+</section>

@@ -1,0 +1,336 @@
+<!-- ============================== 10 · CH2 OPENER ============================== -->
+<section class="page dark opener">
+  <div class="hdr"><span><span class="hl">PART TWO</span> · THE CHANNEL STRIP</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="ch">02</div>
+  <div class="part"><div class="eyebrow">Part Two · One channel at a time</div></div>
+  <h1 class="opener-title">One channel at a time</h1>
+  <p class="opener-lead">Every input on a digital desk walks the same path from socket to fader. Learn that path once, and every microphone, instrument and playback source becomes easier to understand.</p>
+  <div class="opener-learn">
+    <div class="lt">In this chapter</div>
+    <ul>
+      <li>The stages inside one channel, in order — and what each one does.</li>
+      <li>How to set preamp gain, and why gain staging comes first.</li>
+      <li>How filters, EQ, compressors and gates change the sound.</li>
+      <li>Why a limiter is not a repair tool.</li>
+      <li>What faders, pans, DCAs, groups and mute groups really do.</li>
+    </ul>
+  </div>
+  <div class="opener-art">{{FIG:opener_2}}</div>
+  <div class="ftr"><span>Part Two · The Channel Strip</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 11 · CHANNEL STRIP ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 02</span> · THE CHANNEL STRIP</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">01 · The path</div>
+    <h1 class="h1">One channel, start to finish.</h1>
+    <p class="lead">Select a channel, open its Processing page, and the whole strip sits on one screen. Signal flows through the blocks in a fixed order. Each block feeds the next.</p>
+    <div class="shot-wrap" style="margin-top: 2mm;">
+      <div class="shot"><img src="{{IMG:proc_full.png}}" alt="SQ MixPad Processing screen for the PASTOR channel, loaded from the saved KICC show"></div>
+      <span class="mk" style="left: 12.1%; top: 27.8%;">1</span>
+      <span class="mk" style="left: 12.1%; top: 39.5%;">2</span>
+      <span class="mk" style="left: 12.1%; top: 51.8%;">3</span>
+      <span class="mk" style="left: 12.1%; top: 63.8%;">4</span>
+      <span class="mk" style="left: 12.1%; top: 75%;">5</span>
+      <span class="mk" style="left: 12.1%; top: 87.2%;">6</span>
+    </div>
+    <div class="figcap"><b>Fig. 2.1</b> — The SQ MixPad Processing page, loaded offline with the saved KICC show (channel PASTOR). SQ MixPad mirrors the SQ5 screen. Values shown are real; the EQ curve is the stored curve for this channel.</div>
+    <ul class="legend mt15">
+      <li><b>1</b> <b>Preamp</b> — gain, 48V, pad, polarity and trim. Sets the working level first.</li>
+      <li><b>2</b> <b>HPF</b> — high-pass filter. Cuts low rumble before the gate and compressor.</li>
+      <li><b>3</b> <b>Gate</b> — automatic mute below a threshold. Mostly used on drums.</li>
+      <li><b>4</b> <b>Insert</b> — optional external effect in the path. Often left empty.</li>
+      <li><b>5</b> <b>PEQ</b> — four-band parametric EQ plus the HPF. Shapes tone.</li>
+      <li><b>6</b> <b>Compressor</b> — turns loud moments down. Controls dynamics.</li>
+    </ul>
+    <div class="two mt15" style="gap: 6mm;">
+      <div class="note" style="margin: 0;">
+        <span class="lbl">Order matters</span>
+        The preamp feeds the HPF. The HPF feeds the gate. The gate feeds the EQ. The EQ feeds the compressor. The compressor feeds the fader. A change early in the strip changes how every later block behaves.
+      </div>
+      <div class="note amber" style="margin: 0;">
+        <span class="lbl">On the SQ5 · after the six blocks</span>
+        The channel then meets its <b>fader</b>, <b>pan</b> and <b>sends</b>. A <b>delay</b> (up to 341 ms) sits after the compressor and can align drum mics. The fader and sends are on the next pages and in Part Three.
+      </div>
+    </div>
+    <div class="three mt15" style="gap: 4mm;">
+      <div class="kcard">
+        <span class="micro">Watch out · fader first</span>
+        <h4>Do not use the fader as gain</h4>
+        <p>A weak signal with the fader high brings up hiss and noise. Set preamp gain first, then bring the fader to a normal working level.</p>
+      </div>
+      <div class="kcard">
+        <span class="micro amber">Watch out · EQ as volume</span>
+        <h4>Do not fix level with EQ</h4>
+        <p>Big EQ boosts change tone and can cause feedback. If a source is too quiet, use gain; if it is too loud, use the fader.</p>
+      </div>
+      <div class="kcard">
+        <span class="micro coral">Watch out · all at once</span>
+        <h4>Change one block at a time</h4>
+        <p>Set gain and check the meter. Then HPF, then EQ, then compressor. After each block, listen and check the level again.</p>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Chapter 02 · One channel, start to finish</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 12 · PREAMP ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 02</span> · THE CHANNEL STRIP</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">02 · First in line</div>
+    <h1 class="h1">Preamp &amp; gain staging.</h1>
+    <p class="lead">The preamp lifts a tiny microphone signal before anything else touches it. Set it well, and every later stage has a clean, strong signal to work with.</p>
+    <div class="two" style="gap: 6mm; margin-top: 2mm;">
+      <div>
+        <div class="shot-wrap">
+          <div class="shot"><img src="{{IMG:preamp_panel.png}}" alt="SQ MixPad Socket Preamp page for the PASTOR channel"></div>
+          <span class="mk sm" style="left: 3.4%; top: 20.2%;">1</span>
+          <span class="mk sm" style="left: 23.8%; top: 20.2%;">2</span>
+          <span class="mk sm" style="left: 4.4%; top: 40.9%;">3</span>
+          <span class="mk sm" style="left: 2.9%; top: 79.3%;">4</span>
+          <span class="mk sm" style="left: 24.5%; top: 79%;">5</span>
+          <span class="mk sm" style="left: 63.1%; top: 61.7%;">6</span>
+        </div>
+        <div class="figcap"><b>Fig. 2.2</b> — The Preamp block for PASTOR in SQ MixPad. The channel meter sits beside the gain field.</div>
+        <ul class="legend two" style="font-size: 8.3pt;">
+          <li><b>1</b> <b>48V</b> phantom power for condenser mics.</li>
+          <li><b>2</b> <b>Pad</b> reduces a hot input before the preamp.</li>
+          <li><b>3</b> <b>Gain</b> the analogue level for the channel.</li>
+          <li><b>4</b> <b>Trim</b> digital level trim for line sources.</li>
+          <li><b>5</b> <b>Polarity (Ø)</b> flips the wave upside down.</li>
+          <li><b>6</b> <b>Delay</b> aligns a channel by milliseconds.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="sub"><span class="num">01</span>Set gain in three steps</div>
+        <div class="steps">
+          <div class="step"><div class="st">Ask for the loudest moment</div><p>Ask the singer or player for the loudest sound they will give in the service. Not an average note.</p></div>
+          <div class="step"><div class="st">Turn gain up for healthy peaks</div><p>Set the preamp gain so the loudest peaks sit around <strong>−12 to −6 dBFS</strong> on the channel meter. Green, with a little yellow, is healthy.</p></div>
+          <div class="step"><div class="st">Set the fader later</div><p>Use the fader for balance, not to hide too much or too little gain. Leave room below 0 dBFS.</p></div>
+        </div>
+        <div class="note" style="margin-top: 2mm;">
+          <span class="lbl">Go deeper · gain staging</span>
+          Every stage has a sweet spot: preamp, processing, bus, output, then the next device’s input. Too weak adds hiss and noise. Too hot adds distortion. Fix level at the first stage that is wrong, then check the next meter.
+        </div>
+        <div class="note amber" style="margin-top: 2mm;">
+          <span class="lbl">At KICC · a supporting example</span>
+          Most wired mics here are dynamic (SM58, SM57, drum mics). They do not need 48V. Keys and the laptop are line sources, so they need a line input and no 48V. Turn 48V on only for a condenser mic that needs it.
+        </div>
+      </div>
+    </div>
+    <div class="note mt15" style="margin-bottom: 0;">
+      <span class="lbl">Try it · find the sweet spot</span>
+      Ask for the loudest line. Turn gain up until peaks sit around −12 to −6 dBFS. If the meter barely moves, add gain. If it hits red, press <b>Pad</b> or lower the gain. Then leave the preamp alone and balance with the fader. A good gain setting still works on Sunday.
+    </div>
+  </div>
+  <div class="ftr"><span>Chapter 02 · Preamp &amp; gain staging</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 13 · HPF ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 02</span> · THE CHANNEL STRIP</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">03 · Clean the low end</div>
+    <h1 class="h1">Filters: the high-pass filter.</h1>
+    <p class="lead">A filter removes frequencies. The high-pass filter (HPF) cuts lows below a chosen point and lets highs pass. It removes rumble, handling noise and stage thumps before they reach the gate, EQ and compressor.</p>
+    <div class="two" style="gap: 5mm; margin-top: 2mm;">
+      <div>
+        <div class="shot"><img src="{{IMG:hpf_panel.png}}" alt="SQ MixPad high-pass filter page for PASTOR, showing a curve rising above the cutoff"></div>
+        <div class="figcap"><b>Fig. 2.3a</b> — The HPF page in SQ MixPad. The green area is cut; the curve rises to 0 dB above the cutoff.</div>
+      </div>
+      <div>
+        <div class="sub"><span class="num">01</span>Where to set it</div>
+        <p class="body" style="font-size: 9.7pt;">Set the cutoff just below the lowest note or body you want to keep. The SQ5 HPF runs from 20 Hz to 2 kHz, with slopes of 12, 18 or 24 dB per octave.</p>
+        <table class="tbl tight">
+          <tr><td style="width: 30mm;">Voices</td><td>80–100 Hz</td></tr>
+          <tr><td>Snare, toms, congas</td><td>70–100 Hz</td></tr>
+          <tr><td>Kick drum</td><td>30–50 Hz</td></tr>
+          <tr><td>Bass guitar</td><td>30–40 Hz</td></tr>
+          <tr><td>Keys / piano</td><td>80–100 Hz</td></tr>
+          <tr><td>Cymbals, overheads</td><td>150–200 Hz</td></tr>
+          <tr><td>Room mics</td><td>100–150 Hz</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="fig" style="margin-top: 3mm;">{{FIG:hpf_concept}}</div>
+    <div class="figcap"><b>Fig. 2.3b</b> — Three high-pass filters compared. A steeper slope (24 dB per octave) cuts more just below the cutoff. A higher cutoff removes more low end.</div>
+    <div class="two mt15" style="gap: 5mm;">
+      <div class="note" style="margin: 0;">
+        <span class="lbl">Good habit</span>
+        Before you boost a low frequency, ask: “Is the HPF already cutting it?” A boost below the filter is wasted work. Removing rumble also gives the compressor and fader more clean headroom.
+      </div>
+      <div class="note amber" style="margin: 0;">
+        <span class="lbl">Go deeper · slope and phase</span>
+        Slope is how fast the cut deepens as frequency falls. 12 dB per octave is gentle; 24 dB per octave is steep. Steep filters are useful on cymbals and room mics, but they add more phase shift near the cutoff. Gentle filters keep more body on voices.
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Chapter 02 · Filters: the high-pass filter</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 14 · EQ ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 02</span> · THE CHANNEL STRIP</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">04 · Shaping tone</div>
+    <h1 class="h1">EQ: shaping tone.</h1>
+    <p class="lead">An equaliser turns chosen frequencies up or down. It does not add new sound. It shapes the sound that is already there, like a tone control with a very precise hand.</p>
+    <div class="shot" style="margin-top: 2mm;"><img src="{{IMG:eq_panel.png}}" alt="SQ MixPad four-band PEQ page for PASTOR with a real EQ curve"></div>
+    <div class="figcap"><b>Fig. 2.4a</b> — The PEQ page in SQ MixPad, loaded with the saved show. Coloured rings mark the active bands; the translucent shape is the combined EQ curve. The green area below 0 dB is cut; the dark red area above 0 dB is boost.</div>
+    <div class="fig" style="margin-top: 2.5mm;">{{FIG:eq_anatomy}}</div>
+    <div class="figcap"><b>Fig. 2.4b</b> — The three controls of a bell filter. The SQ5 has four bands. Bands 1 and 4 can also be shelves; a shelf lifts or cuts everything above or below a point.</div>
+    <div class="three mt15" style="gap: 4.2mm;">
+      <div class="kcard">
+        <span class="micro">The controls</span>
+        <h4>Freq · gain · Q</h4>
+        <p><b>Frequency</b> is where the bell sits. <b>Gain</b> is how much to boost or cut (±15 dB on the SQ5). <b>Width (Q)</b> is how many nearby frequencies move with it.</p>
+        <p>Wide shapes tone. Narrow fixes one problem note or ring.</p>
+      </div>
+      <div class="kcard">
+        <span class="micro amber">Four habits</span>
+        <h4>Small, slow, sure</h4>
+        <p><b>Cut before you boost.</b> A cut leaves headroom; a boost spends it. <b>Use small moves:</b> 2–4 dB is normal.</p>
+        <p><b>Narrow cuts for problems, wide lifts for tone.</b> Match volume when you compare: louder sounds better.</p>
+      </div>
+      <div class="kcard dark">
+        <span class="micro" style="color: var(--amber-l);">Go deeper</span>
+        <h4>What else EQ does</h4>
+        <p>Every EQ adds a little phase shift; that is normal and usually harmless. A big boost near 3–6 kHz can sound harsh on small speakers. Change one channel at a time, and listen in the mix.</p>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Chapter 02 · EQ: shaping tone</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 15 · COMPRESSOR ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 02</span> · THE CHANNEL STRIP</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">05 · Controlling dynamics</div>
+    <h1 class="h1">The compressor.</h1>
+    <p class="lead">A compressor turns loud moments down automatically. It makes a signal more even. Push it too hard and it also changes the tone and drains the life out of a performance.</p>
+    <div class="two" style="gap: 4.5mm; margin-top: 2mm; align-items: start;">
+      <div>
+        <div class="shot"><img src="{{IMG:comp_panel.png}}" alt="SQ MixPad compressor page for the PASTOR channel"></div>
+        <div class="figcap"><b>Fig. 2.5a</b> — Compressor page for PASTOR in SQ MixPad. Ratio 4.5:1, threshold −2.8 dB, gain 3.2 dB, attack 4.6 ms, release 184 ms.</div>
+      </div>
+      <div>
+        <div class="sub"><span class="num">01</span>The controls</div>
+        <dl class="kv">
+          <dt>Threshold</dt><dd>Where compression starts. Below it, nothing changes.</dd>
+          <dt>Ratio</dt><dd>How hard it holds the signal down. At 4:1, 8 dB over the threshold leaves 2 dB over.</dd>
+          <dt>Attack</dt><dd>How quickly it clamps down. Slower lets the first hit through.</dd>
+          <dt>Release</dt><dd>How quickly it lets go. Too fast sounds jumpy; too slow flattens the next note.</dd>
+          <dt>Make-up</dt><dd>Gain added after compression to restore the level you reduced.</dd>
+          <dt>Knee</dt><dd>Soft knee eases in. Hard knee starts at the threshold and is more obvious.</dd>
+        </dl>
+        <div class="note amber" style="margin-top: 2mm;">
+          <span class="lbl">At KICC · a useful example</span>
+          The saved show has the pastor’s threshold at <b>−2.8 dB</b>. Normal speech never gets that high, so the compressor does nothing. A threshold near <b>−20 dB</b>, ratio <b>3:1</b>, attack <b>10–20 ms</b> and release near <b>150 ms</b> gives gentle, working control.
+        </div>
+      </div>
+    </div>
+    <div class="fig" style="margin-top: 2mm;">{{FIG:compressor}}</div>
+    <div class="figcap"><b>Fig. 2.5b</b> — Left: input level vs output level at two ratios. Right: how attack and release shape one loud moment over time. The shaded area is gain reduction.</div>
+    <div class="two" style="gap: 5mm; margin-top: 2mm;">
+      <div class="note coral" style="margin: 0;">
+        <span class="lbl">Two warnings</span>
+        A compressor cannot repair clipping from earlier. A hot input clips before the compressor acts. Set gain first, then compress.
+      </div>
+      <div class="note" style="margin: 0;">
+        <span class="lbl">Go deeper</span>
+        <b>RMS</b> detection follows average level; <b>peak</b> detection catches fast hits. A <b>sidechain</b> lets one signal control another. <b>Parallel compression</b> blends a crushed copy with the dry signal.
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Chapter 02 · The compressor</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 16 · GATE & LIMITER ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 02</span> · THE CHANNEL STRIP</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">06 · Automatic mute and the safety ceiling</div>
+    <h1 class="h1">Gate, expander &amp; limiter.</h1>
+    <p class="lead">A gate is an automatic mute. A limiter is a safety ceiling. Both compare the signal to a threshold; they act in opposite directions.</p>
+    <div class="two" style="gap: 4.5mm; margin-top: 2mm; align-items: start;">
+      <div>
+        <div class="shot"><img src="{{IMG:gate_panel.png}}" alt="SQ MixPad gate page for the PASTOR channel"></div>
+        <div class="figcap"><b>Fig. 2.6a</b> — Gate page for PASTOR in SQ MixPad. Threshold −32.6 dB, depth 12 dB, attack 113 µs, hold 150 ms, release 195 ms.</div>
+      </div>
+      <div>
+        <div class="sub"><span class="num">01</span>Gate controls</div>
+        <dl class="kv">
+          <dt>Threshold</dt><dd>The level where the gate opens and closes.</dd>
+          <dt>Range / depth</dt><dd>How quiet the signal becomes when the gate is shut. A small range is a gentle gate.</dd>
+          <dt>Attack</dt><dd>How fast it opens. Fast catches a drum hit.</dd>
+          <dt>Hold</dt><dd>How long it stays open after the sound drops.</dd>
+          <dt>Release</dt><dd>How fast it fades closed. Longer keeps the tail natural.</dd>
+        </dl>
+        <div class="two tight" style="gap: 3mm; margin-top: 2mm;">
+          <div class="kcard" style="padding: 2.2mm 2.8mm;"><span class="micro">Good uses</span><p style="margin-top: 1mm;">Kick, snare and toms: reduce bleed from the rest of the kit. A gentle gate tightens a busy stage.</p></div>
+          <div class="kcard" style="padding: 2.2mm 2.8mm;"><span class="micro coral">Avoid</span><p style="margin-top: 1mm;">Lead vocals, pastor, BVs and room mics. Gates cut quiet words, breaths and tails. Voices sound choppy.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="fig" style="margin-top: 2mm;">{{FIG:gate}}</div>
+    <div class="figcap"><b>Fig. 2.6b</b> — A gate opening, holding and closing. If release is too fast or the threshold too high, the natural tail of the drum is cut off.</div>
+    <div class="three mt15" style="gap: 4mm;">
+      <div class="note coral" style="margin: 0;">
+        <span class="lbl">Limiter · the ceiling</span>
+        A limiter is a compressor with a very high ratio (often ∞:1) and a fast attack. It stops peaks crossing a chosen level. Place it last in the chain. It protects against surprises; it cannot repair earlier damage.
+      </div>
+      <div class="note" style="margin: 0;">
+        <span class="lbl">Expander · the gentle gate</span>
+        An expander lowers quiet sound smoothly instead of muting it. It reduces noise and bleed without the hard “on/off” of a gate. Use a small range and a slow release.
+      </div>
+      <div class="note amber" style="margin: 0;">
+        <span class="lbl">On the SQ5</span>
+        If a gate chatters, lower the threshold a little, raise the hold or lengthen the release. A gate you notice is set too hard. At KICC, check the spare handhelds (W1–W4) before use: they still carry template dynamics.
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Chapter 02 · Gate, expander &amp; limiter</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 17 · FADER / DCA ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 02</span> · THE CHANNEL STRIP</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">07 · Level and control</div>
+    <h1 class="h1">Fader, pan, DCA &amp; mute.</h1>
+    <p class="lead">The fader sets one channel’s level. Pan places it left or right. DCAs, groups and mute groups control several channels together — each in a different way.</p>
+    <div class="fig tight">{{FIG:fader_dca}}</div>
+    <div class="figcap"><b>Fig. 2.7</b> — Three ways to control several channels. A DCA is remote control. A group is an audio bus. A mute group is a switch. Only the group carries sound.</div>
+    <div class="two mt15" style="gap: 5.5mm;">
+      <div>
+        <div class="shot"><img src="{{IMG:dcas_faders.png}}" alt="SQ MixPad DCAs layer showing Vocals, Band, Aux and DCA 4 to 8"></div>
+        <div class="figcap"><b>Fig. 2.8</b> — The DCA layer in SQ MixPad, from the saved KICC show. DCA 1 is named Vocals, DCA 2 Band, DCA 3 Aux; DCA 4–8 are spare.</div>
+      </div>
+      <div>
+        <div class="sub"><span class="num">01</span>Four controls, four jobs</div>
+        <table class="tbl tight">
+          <tr><td style="width: 24mm;">Fader</td><td>Sets the level of one channel. 0 dB is unity: no change.</td></tr>
+          <tr><td>Pan</td><td>Places the channel between left and right. It places a mono source; it does not make it stereo.</td></tr>
+          <tr><td>DCA</td><td>One fader moves a group of member faders together. No audio passes through it.</td></tr>
+          <tr><td>Group</td><td>Channels are summed into a new bus with its own EQ, compressor and fader, then sent to LR.</td></tr>
+          <tr><td>Mute group</td><td>One button mutes every member. A switch for quick silence, not a level control.</td></tr>
+          <tr><td>Mute</td><td>Silences one channel. Check it before you chase a “dead” microphone.</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="two mt15" style="gap: 5mm;">
+      <div class="note amber" style="margin: 0;">
+        <span class="lbl">At KICC · a fixing note</span>
+        In the saved show, DCA 1 (Vocals) misses HH1. DCA 2 (Band) misses DRUM2. DCA 3 (Aux) holds only Laptop. Fix these memberships on a quiet visit. Then test one DCA at a time while a channel plays.
+      </div>
+      <div class="note" style="margin: 0;">
+        <span class="lbl">Go deeper</span>
+        A fader changes level in dB; <b>unity</b> (0 dB) passes the signal unchanged. A <b>pan law</b> sets how much a centred channel drops when it moves to one side. A DCA is the digital form of a VCA: a remote control, never an audio path. In your church, DCA 1 is the natural “vocals” ride control.
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Chapter 02 · Fader, pan, DCA &amp; mute</span><span class="pno">{{P}}</span></div>
+</section>

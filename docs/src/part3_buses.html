@@ -1,0 +1,139 @@
+<!-- ============================== 18 · CH3 OPENER ============================== -->
+<section class="page dark opener">
+  <div class="hdr"><span><span class="hl">PART THREE</span> · BUSES &amp; EFFECTS</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="ch">03</div>
+  <div class="part"><div class="eyebrow">Part Three · Where the sound goes</div></div>
+  <h1 class="opener-title">Where the sound goes</h1>
+  <p class="opener-lead">One microphone can feed the house, the stage, an effect and the stream at the same time. Routing is simply choosing which roads the sound travels down. Once you see the roads, the desk stops feeling like a maze.</p>
+  <div class="opener-learn">
+    <div class="lt">In this chapter</div>
+    <ul>
+      <li>The bus family: main mix, auxes, groups, matrices and FX.</li>
+      <li>The real difference between an aux, a group and a matrix.</li>
+      <li>Pre-fader and post-fader sends — and when each one is right.</li>
+      <li>How reverb and delay send/return loops work.</li>
+      <li>How to add space to one mix without changing another.</li>
+    </ul>
+  </div>
+  <div class="opener-art">{{FIG:opener_3}}</div>
+  <div class="ftr"><span>Part Three · Buses &amp; Effects</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 19 · BUSES ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 03</span> · BUSES &amp; EFFECTS</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">01 · The roads</div>
+    <h1 class="h1">Buses: the family of roads.</h1>
+    <p class="lead">A bus is a shared road that collects signals. Different bus types exist because different jobs need different rules. Once you know which bus does which job, routing stops feeling like a maze.</p>
+    <div class="fig tight">{{FIG:bus_family}}</div>
+    <div class="figcap"><b>Fig. 3.1</b> — One desk, four kinds of road. Everything leaves through the output patch, where each bus is assigned to a physical socket or digital port.</div>
+    <div class="two mt15" style="gap: 6mm;">
+      <div>
+        <div class="sub"><span class="num">01</span>What each road is for</div>
+        <ul class="dotlist" style="font-size: 9.7pt;">
+          <li><strong>MAIN LR</strong> is the main stereo mix. Most channels send to it. It feeds the main audience.</li>
+          <li><strong>A MIX</strong> is a separate copy for monitors, a stage feed or another listener. It can be an <strong>aux</strong> (leaves the desk) or a <strong>group</strong> (returns to LR).</li>
+          <li><strong>A MATRIX</strong> is a mix made from mixes. It cannot take a raw input. It is ideal for a stream or a second zone.</li>
+          <li><strong>FX</strong> is a send-and-return loop. A channel sends a copy into an effect engine; the return brings the wet sound back.</li>
+        </ul>
+        <div class="note" style="margin-top: 2mm;">
+          <span class="lbl">Three words</span>
+          <b>Bus</b> = a road inside the desk. <b>Routing</b> = choosing which roads a channel or bus takes. <b>Patch</b> = choosing which physical socket a bus leaves through.
+        </div>
+      </div>
+      <div>
+        <div class="shot"><img src="{{IMG:routing_matrix.png}}" alt="SQ MixPad Routing page for input channels, showing DCA assign, mute assign, main sends and mix sends"></div>
+        <div class="figcap"><b>Fig. 3.2</b> — The SQ MixPad Routing page. Each column is one channel. From top to bottom: direct out, DCA assignment, mute assignment, sends to Main LR, and sends to mixes 1–8. This is where “one source, many roads” becomes visible.</div>
+        <div class="note amber" style="margin-top: 2mm;">
+          <span class="lbl">On the SQ5</span>
+          The SQ5 has 48 inputs, 12 mixes, 3 stereo matrices, 8 FX engines and 8 DCAs. The <b>Routing</b> page sets the sends. The <b>I/O Patch</b> page sets which socket or port carries each bus out.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Chapter 03 · Buses: the family of roads</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 20 · AUX / GROUP / MATRIX / SENDS ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 03</span> · BUSES &amp; EFFECTS</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">02 · Three roads that look alike</div>
+    <h1 class="h1">Aux, group, matrix &amp; the fader tap.</h1>
+    <p class="lead">These buses are easy to mix up. Each answers a different question. Pick the bus by the question you are asking, and choose the tap point by whether the send should follow the channel fader.</p>
+    <div class="three mt15" style="gap: 4mm;">
+      <div class="kcard" style="border-top: 2pt solid var(--teal);">
+        <span class="micro">Ask: “I need a separate copy”</span>
+        <h4>Aux</h4>
+        <p>A copy of chosen channels sent to its own output. It does not change the main mix. Good for stage monitors, band speakers or a stream trim.</p>
+        <p><b>Use it when</b> someone needs a mix that differs from the house mix.</p>
+      </div>
+      <div class="kcard" style="border-top: 2pt solid var(--violet);">
+        <span class="micro violet">Ask: “I want to control a family”</span>
+        <h4>Group</h4>
+        <p>Several channels are summed into a new bus. The group can have its own EQ, compressor and fader, then rejoin the main mix.</p>
+        <p><b>Use it when</b> drums or vocals need one fader or one compressor together.</p>
+      </div>
+      <div class="kcard" style="border-top: 2pt solid var(--amber);">
+        <span class="micro amber">Ask: “I need a mix made from mixes”</span>
+        <h4>Matrix</h4>
+        <p>A mix built from other buses: main LR, mixes and FX returns. It cannot take a raw input directly. It has its own level and routing.</p>
+        <p><b>Use it when</b> a stream or second room needs its own balance of the whole desk.</p>
+      </div>
+    </div>
+    <div class="fig" style="margin-top: 3mm;">{{FIG:pre_post}}</div>
+    <div class="figcap"><b>Fig. 3.3</b> — Where a send taps the channel. A pre-fader send leaves before the fader; a post-fader send leaves after it. The choice changes how the send follows a fader move.</div>
+    <div class="two mt15" style="gap: 5mm;">
+      <div class="note amber" style="margin: 0;">
+        <span class="lbl">On the SQ5</span>
+        Open the <b>Routing</b> page to set every send for a channel. Press a <b>Mix</b> key on the surface and the faders become send levels into that mix. Press <b>LR</b> to return to the main mix. You are changing what the faders control, not moving audio between mixes.
+      </div>
+      <div class="note" style="margin: 0;">
+        <span class="lbl">At KICC · a supporting example</span>
+        <b>Studio</b> is a mono aux with post-fader sends. <b>STREAM</b> is Matrix 2, fed by MAIN LR and Studio. A matrix cannot take a raw input. To raise a voice in the stream, raise it in a mix that feeds the matrix. Pages 33–34 show the stream fix.
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Chapter 03 · Aux, group, matrix &amp; the fader tap</span><span class="pno">{{P}}</span></div>
+</section>
+
+<!-- ============================== 21 · FX ============================== -->
+<section class="page light">
+  <div class="hdr"><span><span class="hl">CHAPTER 03</span> · BUSES &amp; EFFECTS</span><span>THE SIGNAL &amp; THE ROOM</span></div>
+  <div class="inner">
+    <div class="eyebrow">03 · Space and time</div>
+    <h1 class="h1">FX: reverb, delay &amp; space.</h1>
+    <p class="lead">A channel sends a copy of its sound into an FX engine. The engine adds reverb or delay, and the return brings the wet sound back to a mix. The dry signal stays in the mix.</p>
+    <div class="two" style="gap: 5.5mm; margin-top: 2mm;">
+      <div>
+        <div class="shot"><img src="{{IMG:fx_unit.png}}" alt="SQ MixPad FX1 Return unit page showing an SMR Spatial Modelling Reverb with pre-delay, decay time, high-frequency decay and cuts"></div>
+        <div class="figcap"><b>Fig. 3.4</b> — The FX1 return in SQ MixPad, loaded with the saved show: an SMR reverb. Pre-delay 23 ms, decay time 1.54 s, HF decay 5.85 kHz, low cut 181 Hz, high cut 7.02 kHz.</div>
+      </div>
+      <div>
+        <div class="sub"><span class="num">01</span>The controls that matter</div>
+        <table class="tbl tight">
+          <tr><td style="width: 28mm;">Send level</td><td>How much of each channel enters the effect.</td></tr>
+          <tr><td>Decay / time</td><td>How long the tail lasts: short = tight, long = washy.</td></tr>
+          <tr><td>Pre-delay</td><td>A short gap before the reverb starts. Keeps words clear.</td></tr>
+          <tr><td>Tone / cuts</td><td>Low and high cuts on the wet sound. They stop mud.</td></tr>
+          <tr><td>Return level</td><td>How much wet signal comes back: the overall amount.</td></tr>
+          <tr><td>Delay feedback</td><td>How many delay repeats return. High = many echoes.</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="fig" style="margin-top: 2.5mm;">{{FIG:fx_flow}}</div>
+    <div class="figcap"><b>Fig. 3.5</b> — Top: a send/return loop. Bottom: how a reverb tail builds and decays, and how a delay repeats. The dry path never leaves the mix.</div>
+    <div class="two mt15" style="gap: 5mm;">
+      <div class="note amber" style="margin: 0;">
+        <span class="lbl">On the SQ5 &amp; at KICC</span>
+        The SQ5 has 8 FX engines. Each has sends from the channels and a return strip with its own level and routing. A return can feed LR, one mix, or both. A return sent only to Studio adds space to the stream mix without changing the room.
+      </div>
+      <div class="note" style="margin: 0;">
+        <span class="lbl">Go deeper · send or insert?</span>
+        A <b>send</b> keeps the dry signal and adds wet beside it — best for reverb and delay. An <b>insert</b> puts the effect in the channel path, so the whole signal passes through it. Some effects (compressor, EQ) work well as inserts; reverb usually works better as a send.
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Chapter 03 · FX: reverb, delay &amp; space</span><span class="pno">{{P}}</span></div>
+</section>

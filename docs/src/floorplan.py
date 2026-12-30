@@ -32,11 +32,23 @@ PILLAR_ROWS_FROM_STAGE = 5
 REAR_GAP = 0.70                 # space behind desk for sitting chairs against back wall
 SITTING_CHAIRS = 3              # operator chairs behind desk, against the wall
 EAR_H = 1.20                    # guess
-MAIN_H = 2.00                   # given
+MAIN_H = 2.00                   # approx: L on cabinet, R on side-room roof
 SUB_H = 0.40                    # guess, acoustic centre
 MAIN_L = (4.30, 1.60)           # guess, x/y from room top-left
-MAIN_R = (12.90, 0.35)          # guess, high above band
+MAIN_R = (12.90, 0.35)          # on the roof corner of the right side room
 AIM_FRACTION = 2 / 3            # aim point down the 8 m stage-to-desk depth
+CEILING_H = 7.5                 # back flat ceiling, your estimate; may be 8 m or more
+DOME_RISE = 3.0                 # front dome peak above the flat ceiling (from you)
+DOME_PEAK_H = CEILING_H + DOME_RISE
+DOME_SPAN_MIN, DOME_SPAN_MAX = 5.0, 7.0   # guess: front 5-7 m of room under the dome
+CURTAIN_AMP = 0.05              # curtain fold: max 5 cm from flat
+CURTAIN_T = 0.01                # cloth 1 cm thick
+CURTAIN_K = 0.8                 # fold shape: 5 cm * sin(0.8 * t), t in metres
+CURTAIN_WAVE = 2 * math.pi / CURTAIN_K   # ~7.85 m between crests (gentle waves)
+SPK_DISP_H, SPK_DISP_V = 90, 60  # Power Dynamics generic 15" 2-way spread (degrees)
+SPK_SENS = 96                   # dB per W at 1 m
+SPK_MAX_SPL = 127               # dB peak
+DX168 = (10.90, 2.20)           # approx 2 m right of stage, closer to band
 
 # chair slots kept in each 8-chair pillar gap (0 = far left, 7 = far right)
 FRONT_KEEP = (0, 1, 2, 5, 6, 7)  # 3 + 3; 2-slot aisle between
@@ -114,6 +126,30 @@ SPREAD_NEAR_LEFT = 20 * math.log10(D_L_DESK / D_L_NEAR_LEFT)
 MAIN_PATH = dist(MAIN_L, DESK_C, MAIN_H - EAR_H)
 SUB_PATH = dist(MAIN_L, DESK_C, EAR_H - SUB_H)
 SUB_DT_MS = (MAIN_PATH - SUB_PATH) / 343 * 1000
+SPEED_OF_SOUND = 343.0
+ROOM_VOLUME_FLAT = ROOM_W * ROOM_D * CEILING_H
+DOME_EXTRA_MIN = ROOM_W * DOME_SPAN_MIN * (2 / math.pi) * DOME_RISE
+DOME_EXTRA_MAX = ROOM_W * DOME_SPAN_MAX * (2 / math.pi) * DOME_RISE
+ROOM_VOLUME_MIN = ROOM_VOLUME_FLAT + DOME_EXTRA_MIN
+ROOM_VOLUME_MAX = ROOM_VOLUME_FLAT + DOME_EXTRA_MAX
+MODE_W = SPEED_OF_SOUND / (2 * ROOM_W)
+MODE_L = SPEED_OF_SOUND / (2 * ROOM_D)
+MODE_H = SPEED_OF_SOUND / (2 * CEILING_H)
+
+
+def curtain_area_ratio():
+    """Cloth area / flat wall area for y = A sin(kx), extruded downward."""
+    n = 2000
+    dx = CURTAIN_WAVE / n
+    arc = sum(
+        math.sqrt(1 + (CURTAIN_AMP * CURTAIN_K * math.cos(CURTAIN_K * (i + 0.5) * dx)) ** 2) * dx
+        for i in range(n)
+    )
+    return arc / CURTAIN_WAVE
+
+
+CURTAIN_AREA_RATIO = curtain_area_ratio()
+SPK_HALF_W_DESK = D_L_DESK * math.tan(math.radians(SPK_DISP_H / 2))
 ANG_L_FRONT = math.degrees(math.atan2(MAIN_H - EAR_H, hdist(MAIN_L, FRONT_ROW_C)))
 ANG_R_FRONT = math.degrees(math.atan2(MAIN_H - EAR_H, hdist(MAIN_R, FRONT_ROW_C)))
 ANG_L_DESK = math.degrees(math.atan2(MAIN_H - EAR_H, hdist(MAIN_L, DESK_C)))
@@ -149,7 +185,7 @@ CSS = """
   .halo{paint-order:stroke;stroke:#081017;stroke-width:4px;stroke-linejoin:round}
 """
 
-add(f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Tech Desk — Church floor plan (third pass)</title><style>{CSS}</style></head><body>')
+add(f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Tech Desk — Church floor plan (room facts: dome, curtains, Pd)</title><style>{CSS}</style></head><body>')
 add(f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">')
 add('<defs>')
 add(f'<clipPath id="roomClip"><rect x="{X0}" y="{Y0}" width="{ROOM_W*S:.1f}" height="{ROOM_D*S:.1f}"/></clipPath>')
@@ -166,15 +202,19 @@ add('<circle cx="45" cy="42" r="10" fill="none" stroke="#f5f5f5" stroke-width="2
 add('<text x="66" y="46" font-size="14" font-weight="700" letter-spacing="2.2" fill="#f5f5f5" font-family="Hack,JetBrains Mono,DejaVu Sans Mono,monospace">TECH DESK</text>')
 add('<line x1="196" y1="34" x2="196" y2="50" stroke="#243440"/>')
 add('<text x="208" y="46" font-size="11" fill="#8fa3b3" font-family="Hack,JetBrains Mono,DejaVu Sans Mono,monospace" letter-spacing=".6">CHURCH FLOOR PLAN</text>')
-add('<text x="33" y="80" font-size="27" font-weight="700" fill="#f5f8fa">SQ5 room plan <tspan fill="#f5b544">— third pass</tspan></text>')
-add('<text x="34" y="99" font-size="12.5" fill="#8fa3b3">Built from rough sizes · drawn to scale · 1 m grid · stage at top, tech desk at the back</text>')
-add('<text x="1668" y="46" text-anchor="end" font-size="10.5" fill="#7f92a2" font-family="Hack,JetBrains Mono,DejaVu Sans Mono,monospace" letter-spacing=".8">28 DEC 2026 · REV C</text>')
+add('<text x="33" y="80" font-size="27" font-weight="700" fill="#f5f8fa">SQ5 room plan <tspan fill="#f5b544">— room facts · dome, curtains, Pd</tspan></text>')
+add(f'<text x="34" y="99" font-size="12.5" fill="#8fa3b3">Built from rough sizes · drawn to scale · 1 m grid · stage at top, tech desk at the back · ceiling: flat back {CEILING_H:.1f} m + front dome ≈ {DOME_PEAK_H:.1f} m (guess)</text>')
+add('<text x="1668" y="46" text-anchor="end" font-size="10.5" fill="#7f92a2" font-family="Hack,JetBrains Mono,DejaVu Sans Mono,monospace" letter-spacing=".8">29 DEC 2026 · REV E</text>')
 
 # room floor, grid, zones
 add(f'<rect x="{X0}" y="{Y0}" width="{ROOM_W*S:.1f}" height="{ROOM_D*S:.1f}" fill="#081017"/>')
 add(f'<rect x="{X0}" y="{Y0}" width="{ROOM_W*S:.1f}" height="{ROOM_D*S:.1f}" fill="url(#grid1)" clip-path="url(#roomClip)"/>')
 # full room walls (tech desk sits at the back wall)
 add(f'<rect x="{X0:.1f}" y="{Y0:.1f}" width="{ROOM_W*S:.1f}" height="{ROOM_D*S:.1f}" fill="none" stroke="#a8bac7" stroke-width="2.2"/>')
+# thick black curtains on the front (top) and back (bottom) walls only
+for yy in (0.035, ROOM_D - 0.035):
+    add(f'<line x1="{X0+5:.1f}" y1="{PY(yy):.1f}" x2="{X0+ROOM_W*S-5:.1f}" y2="{PY(yy):.1f}" stroke="#4b5c69" stroke-width="5" stroke-linecap="round"/>')
+    add(f'<line x1="{X0+8:.1f}" y1="{PY(yy):.1f}" x2="{X0+ROOM_W*S-8:.1f}" y2="{PY(yy):.1f}" stroke="#9fb0bd" stroke-width="1" stroke-dasharray="2 6" opacity=".8"/>')
 add(f'<rect x="{PX(STAGE_X0):.1f}" y="{PY(0):.1f}" width="{STAGE_W*S:.1f}" height="{STAGE_D*S:.1f}" rx="12" fill="rgba(245,181,68,.09)" stroke="#f5b544" stroke-width="1.8"/>')
 add(f'<rect x="{PX(BAND_X0):.1f}" y="{PY(0):.1f}" width="{BAND_W*S:.1f}" height="{BAND_DEPTH*S:.1f}" rx="12" fill="rgba(143,180,201,.07)" stroke="#88a7ba" stroke-width="1.5" stroke-dasharray="6 5"/>')
 
@@ -220,6 +260,19 @@ SIT_X0 = DESK_CX - SITTING_CHAIRS * CHAIR / 2
 for i in range(SITTING_CHAIRS):
     chair_cell(SIT_X0 + i * CHAIR, SIT_Y)
 
+# room finish notes in the free bottom-left area
+add(f'<text x="{PX(0.30):.1f}" y="{PY(10.30):.1f}" font-size="8.8" font-weight="700" letter-spacing="1.2" fill="#8fa3b3" font-family="Hack,JetBrains Mono,DejaVu Sans Mono,monospace">ROOM FINISHES (FROM YOU)</text>')
+finishes = [
+    'Floor: carpet (main + stage) · 81 chairs: padded, metal frame',
+    'Pillars + other parts: stone',
+    'Curtains: thick black, front + back walls only; stage sides ≈1 m',
+    f'Folds: {CURTAIN_AMP*100:.0f} cm·sin({CURTAIN_K}t), {CURTAIN_T*100:.0f} cm cloth → ≈flat area, ≈5 cm air gap',
+    f'Ceiling: back flat ≈{CEILING_H:.1f} m (guess); front dome +{DOME_RISE:.0f} m → ≈{DOME_PEAK_H:.1f} m',
+]
+for i, line in enumerate(finishes):
+    fy = 10.505 + i * 0.185
+    add(f'<text x="{PX(0.30):.1f}" y="{PY(fy):.1f}" font-size="9.3" fill="#93a7b7">{escape(line)}</text>')
+
 # stage label + LED screen
 add(f'<rect x="{PX(5.35):.1f}" y="{PY(0.10):.1f}" width="{3.25*S:.1f}" height="{0.22*S:.1f}" rx="4" fill="rgba(111,184,255,.18)" stroke="#6fb8ff" stroke-width="1.3"/>')
 add(f'<text x="{PX(6.975):.1f}" y="{PY(0.10+0.158):.1f}" text-anchor="middle" font-size="9.5" fill="#9bcbff" font-family="Hack,JetBrains Mono,DejaVu Sans Mono,monospace" letter-spacing=".5">LED SCREEN</text>')
@@ -264,8 +317,9 @@ def speaker_box(cx, cy, w, h, toe, label, ring=False, label_size=11):
 
 speaker_box(*MAIN_L, 0.78, 0.36, -TOE_L, 'L', ring=True)
 speaker_box(*MAIN_R, 0.60, 0.30, TOE_R, 'R', label_size=10)
-add(f'<text x="{PX(0.28):.1f}" y="{PY(0.55):.1f}" font-size="10.5" font-weight="600" fill="#ffc7ba">Main L · 2 m up</text>')
-add(f'<text x="{PX(0.28):.1f}" y="{PY(0.84):.1f}" font-size="10.5" fill="#f5b544">Sub below (floor)</text>')
+add(f'<text x="{PX(0.28):.1f}" y="{PY(0.55):.1f}" font-size="10.5" font-weight="600" fill="#ffc7ba">Main L on cabinet ≈ 2 m up</text>')
+add(f'<text x="{PX(0.28):.1f}" y="{PY(0.82):.1f}" font-size="10.5" fill="#f5b544">Sub below on floor</text>')
+add(f'<text x="{PX(0.28):.1f}" y="{PY(1.05):.1f}" font-size="9.3" fill="#8fa3b3">cabinet is not a solid stand</text>')
 
 # band contents
 def mon_box(cx, cy, label, w=0.44, h=0.27, angle=0):
@@ -288,6 +342,10 @@ add(f'<g transform="translate({PX(13.80):.1f} {PY(1.72):.1f}) rotate(82)"><rect 
 add(f'<circle cx="{PX(14.42):.1f}" cy="{PY(2.30):.1f}" r="{0.17*S:.1f}" fill="rgba(111,184,255,.16)" stroke="#9bcbff" stroke-width="1.2"/>')
 add(f'<circle cx="{PX(14.23):.1f}" cy="{PY(2.70):.1f}" r="{0.15*S:.1f}" fill="rgba(111,184,255,.16)" stroke="#9bcbff" stroke-width="1.2"/>')
 add(f'<text x="{PX(14.36):.1f}" y="{PY(2.92):.1f}" text-anchor="middle" font-size="8" fill="#9bcbff" class="halo">perc.</text>')
+# DX168 stage box: approximately 2 m to the right of the stage, near the band
+dx, dy = DX168
+add(f'<rect x="{PX(dx-0.28):.1f}" y="{PY(dy-0.17):.1f}" width="{0.56*S:.1f}" height="{0.34*S:.1f}" rx="5" fill="rgba(245,181,68,.16)" stroke="#f5b544" stroke-width="1.3"/>')
+add(f'<text x="{PX(dx):.1f}" y="{PY(dy+0.07):.1f}" text-anchor="middle" font-size="8.8" font-weight="700" fill="#f5cd83" font-family="Hack,JetBrains Mono,DejaVu Sans Mono,monospace">DX168</text>')
 mon_box(11.58, 0.34, 'B2')
 mon_box(13.65, 0.34, 'B3', w=0.40, h=0.25)
 mon_box(14.40, 1.38, 'B4')
@@ -388,6 +446,7 @@ rows = [
     ('Stage→desk', f'{STAGE_TO_DESK_ROWS} rows × {ROW_PITCH:.2f} = {STAGE_TO_DESK:.2f} m'),
     ('Desk', f'{DESK_W:.2f} × {DESK_D:.2f} m · {SITTING_CHAIRS} sitting chairs behind'),
     ('Room depth', f'2.00 + 8.00 + 0.70 + 0.70 = {ROOM_D:.2f} m'),
+    ('Ceiling', f'flat back {CEILING_H:.1f} m (guess); front dome peak ≈ {DOME_PEAK_H:.1f} m'),
 ]
 y = 164
 for k, v in rows:
@@ -414,7 +473,7 @@ panel_head(558, 'Legend')
 
 def legend_item(col, row, icon_svg, label, label2=None):
     x0 = px + col * 304
-    y0 = 580 + row * 26
+    y0 = 572 + row * 26
     add(f'<g transform="translate({x0} {y0})">{icon_svg}</g>')
     add(f'<text x="{x0+33}" y="{y0+4}" font-size="12" fill="#d4e0e8">{escape(label)}</text>')
     if label2:
@@ -429,29 +488,35 @@ ic_wedge = '<g transform="translate(10 0)"><rect x="-10" y="-6" width="20" heigh
 ic_pillar = '<g transform="translate(10 0)"><rect x="-7" y="-7" width="14" height="14" rx="2" fill="#2a3945" stroke="#b7c6d1"/><text x="0" y="3" text-anchor="middle" font-size="7" font-weight="700" fill="#f1f6f9" font-family="Hack,monospace">P1</text></g>'
 ic_led = '<g transform="translate(10 0)"><rect x="-11" y="-5" width="22" height="10" rx="2" fill="rgba(111,184,255,.18)" stroke="#6fb8ff"/></g>'
 ic_desk = '<g transform="translate(10 0)"><rect x="-11" y="-6" width="22" height="12" rx="2" fill="rgba(79,214,184,.17)" stroke="#4fd6b8"/></g>'
-legend_item(0, 0, ic_speaker, 'Main L (2 m up) + sub below')
-legend_item(1, 0, ic_mon, 'B1–B5 band boxes', 'B1 wedge · B2 drums · B3 bass · B4/B5 keys')
+ic_dx = '<g transform="translate(10 0)"><rect x="-10" y="-6" width="20" height="12" rx="3" fill="rgba(245,181,68,.16)" stroke="#f5b544"/><text x="0" y="2.7" text-anchor="middle" font-size="6.2" font-weight="700" fill="#f5cd83" font-family="Hack,monospace">DX</text></g>'
+ic_ceiling = '<g transform="translate(10 0)"><line x1="-10" y1="-7" x2="10" y2="-7" stroke="#8fa3b3" stroke-width="2"/><path d="M 0 -4 L 0 6 M -3 3 L 0 6 L 3 3" stroke="#8fa3b3" stroke-width="1.4" fill="none"/></g>'
+legend_item(0, 0, ic_speaker, 'Main L on cabinet ≈ 2 m up', 'Sub below on floor · surface not solid')
+legend_item(1, 0, ic_mon, 'B1–B5 band boxes', 'B1 wedge · B3 bass · B2/B4/B5 same Pd type')
 legend_item(0, 1, ic_wedge, 'W1 / W2 stage wedges', 'linked by cable · same DX168 Out 1')
-legend_item(1, 1, ic_chair, 'Chair · 0.50 × 0.50 m')
-legend_item(0, 2, ic_r, 'Main R (2 m up) over band')
-legend_item(1, 2, ic_pillar, 'Pillar · 0.75 m wide')
+legend_item(1, 1, ic_chair, 'Chair · padded seat + back', '0.50 × 0.50 m · metal frame · 81 total')
+legend_item(0, 2, ic_r, 'Main R on side-room roof', '≈2 m up · 3 walls, no door · ceiling ≈2 m')
+legend_item(1, 2, ic_pillar, 'Pillar · 0.75 m · stone')
 legend_item(0, 3, ic_led, 'LED screen')
 legend_item(1, 3, ic_desk, 'Tech desk · 1.80 × 0.70 m')
+legend_item(0, 4, ic_dx, 'DX168 ≈ 2 m right of stage, near band', 'speaker feed: local + DX out (split unknown)')
+legend_item(1, 4, ic_ceiling, f'Ceiling: back flat ≈ {CEILING_H:.1f} m (guess)', f'Front dome (chest lid): peak ≈ {DOME_PEAK_H:.1f} m')
 
-panel_head(700, 'Audio maths — rough positions')
+panel_head(710, 'Audio maths — rough positions')
 audio = [
-    f'Mains 2.0 m up, ears 1.2 m → {ANG_MIN:.0f}–{ANG_MAX:.0f}° down at room centre line: little or no tilt.',
-    f'Main L→desk ≈ {D_L_DESK:.1f} m · R ≈ {D_R_DESK:.1f} m → R +{LEVEL_R:.1f} dB by distance (boxes assumed equal).',
-    f'Toe-in to 2/3 down room: L ≈ {TOE_L:.0f}° in · R ≈ {TOE_R:.0f}° in (target guess).',
+    f'Mains ≈2.0 m up, ears 1.2 m → {ANG_MIN:.0f}–{ANG_MAX:.0f}° down; toe-in L ≈ {TOE_L:.0f}° in · R ≈ {TOE_R:.0f}° in.',
+    f'Main L→desk ≈ {D_L_DESK:.1f} m · R ≈ {D_R_DESK:.1f} m → R +{LEVEL_R:.1f} dB by distance (equal boxes).',
     f'Sub under L: ≈ {SUB_DT_MS:.1f} ms delay by geometry; check phase by measurement.',
-    f'Centre line at front row ≈ {D_L_FRONT:.1f} m from L vs {D_L_DESK:.1f} m at desk → +{SPREAD_L:.1f} dB by distance.',
-    f'Near left front seat ≈ +{SPREAD_NEAR_LEFT:.1f} dB from L (distance only).',
-    'Ceiling height still missing — room-mode maths waits for that.',
+    f'Front row ≈ {D_L_FRONT:.1f} m from L → +{SPREAD_L:.1f} dB; near-left seat ≈ +{SPREAD_NEAR_LEFT:.1f} dB (distance only).',
+    f'Ceiling: flat back {CEILING_H:.1f} m, dome +{DOME_RISE:.0f} m → ≈ {DOME_PEAK_H:.1f} m. Volume ≈ {round(ROOM_VOLUME_MIN, -1):,.0f}–{round(ROOM_VOLUME_MAX, -1):,.0f} m³ (front {DOME_SPAN_MIN:.0f}–{DOME_SPAN_MAX:.0f} m).',
+    f'Modes: width {MODE_W:.1f} · length {MODE_L:.1f} Hz; height {MODE_H:.1f} Hz (flat) splits in the dome.',
+    f'Curtains: {CURTAIN_AMP*100:.0f} cm sin({CURTAIN_K}t) → cloth ≈ flat (×{CURTAIN_AREA_RATIO:.3f}), ≈5 cm air gap; cuts mids/highs.',
+    f'Power Dynamics 15" (PD415-type): {SPK_DISP_H}°×{SPK_DISP_V}°, {SPK_SENS} dB/W/m, {SPK_MAX_SPL} dB max → ±{SPK_HALF_W_DESK:.0f} m at desk.',
+    'Bass is broad; stone keeps low-mid; padded chairs, carpet, curtains cut highs.',
 ]
-y = 718
+y = 725
 for s in audio:
     panel_line(y, s)
-    y += 22.5
+    y += 17.7
 
 bx, by, bw, bh = px, 878, PXp + PWp - 24 - px, 226
 add(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="10" fill="#0a131a" stroke="#243746"/>')
@@ -461,16 +526,17 @@ guesses = [
     'Front rows: 3 | aisle 2 | 3 + pillar chair + 3 | aisle 2 | 3 + pillar chair + 3 | aisle 2 | 3.',
     'Desk row: left and centre aisles 2 slots; right gap no aisle, 6 together (count guess).',
     'Band depth 3.00 m (guess); band +0.75 m right; keyboard along right side.',
-    'Row pitch 1.00; ear 1.20; sub centre 0.40; aim 2/3 down room; mains L/R as before.',
-    'Audio figures are distance estimates only. Right 0.75 m strip has no chairs.',
+    'Mains ≈2.0 m up (L on cabinet, R on side-room roof); ear 1.20; sub 0.40; aim 2/3.',
+    f'DX168 spot, side rooms, dome size, fold spacing and the {CEILING_H:.1f} m flat ceiling are guesses.',
+    'Audio figures are guesses for Power Dynamics boxes; right 0.75 m strip has no chairs.',
 ]
-y = by + 50
+y = by + 48
 for g in guesses:
     add(f'<circle cx="{bx+18}" cy="{y-4}" r="2.2" fill="#f5b544"/>')
     add(f'<text x="{bx+28}" y="{y}" class="body-soft">{escape(g)}</text>')
-    y += 27
+    y += 24.5
 
-add(f'<text x="{PXp+24}" y="1130" font-size="10.5" fill="#637584" font-family="Hack,JetBrains Mono,DejaVu Sans Mono,monospace">Third pass · adjust docs/src/floorplan.py and run it again</text>')
+add(f'<text x="{PXp+24}" y="1130" font-size="10.5" fill="#637584" font-family="Hack,JetBrains Mono,DejaVu Sans Mono,monospace">Room facts + Pd specs · 29 Dec · adjust docs/src/floorplan.py and run it again</text>')
 add('</svg></body></html>')
 
 html_path = DOCS / 'floorplan.html'
